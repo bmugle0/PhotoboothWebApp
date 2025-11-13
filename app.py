@@ -7,7 +7,11 @@ UPLOAD_FOLDER = ''
 def index():
     return render_template("index.html")
 
-@app.route("/<name>")
+@app.route('/sandbox')
+def sandbox():
+    return render_template('sandbox.html', gallery=[])
+
+@app.route("/name/<name>")
 def welcome(name):
     return 'Hello %s!' % name
 

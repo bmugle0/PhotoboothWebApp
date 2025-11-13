@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Sandbox</title>
+<style>
+.container {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    padding: 10px;
+}
+.container div {
+    border: 1px solid black;
+    padding: 10px;
+}
+</style>
+</head>
+<body>
+    <p>Here is a gallery</p>
+    <hr>
+    <div class="container">
+        {% for image in gallery %}
+        <div>
+            <img src="{{ image.url }}" />
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
