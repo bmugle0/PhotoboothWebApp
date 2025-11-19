@@ -16,11 +16,14 @@
 </head>
 <body>
     <p>Here is a gallery</p>
+    <img src="{{url_for('static', filename='images/squirtle.webp')}}" height="100px" width="100px"/>
     <hr>
     <div class="container">
-        {% for image in gallery %}
+        {% for video in gallery %}
         <div>
-            <img src="{{ image.url }}" />
+            <video controls width="250">
+                <source src="{{video}}" type="video/mp4" />
+            </video>
         </div>
         {% endfor %}
     </div>

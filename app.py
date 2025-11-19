@@ -1,4 +1,7 @@
-from flask import Flask, render_template, jsonify, request
+from flask import Flask, render_template, jsonify, request, url_for
+from werkzeug.utils import secure_filename
+import os
+
 app = Flask(__name__)
 
 UPLOAD_FOLDER = ''
@@ -9,7 +12,11 @@ def index():
 
 @app.route('/sandbox')
 def sandbox():
-    return render_template('sandbox.html', gallery=[])
+    videos = os.listdir('static/videos')
+    video_paths = list(map(lambda file_name: url_for('static', filename='videos/' + file_name), videos))
+    print(video_paths)
+
+    return render_template('sandbox.html', gallery=video_paths)
 
 @app.route("/name/<name>")
 def welcome(name):
@@ -18,8 +25,10 @@ def welcome(name):
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():
     if request.method == 'POST':
-        f = request.files['image']
-        f.save('/home/brendon/Desktop/testing_image.txt')
+        file = request.files['video']
+        if file.filename == '':
+            return 'No file selected'
+        file.save('static/videos/' + secure_filename(file.filename))
         return 'OK'
     return 'Nothing to see here'
 
