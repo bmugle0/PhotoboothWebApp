@@ -14,7 +14,6 @@ def index():
 def sandbox():
     videos = os.listdir('static/videos')
     video_paths = list(map(lambda file_name: url_for('static', filename='videos/' + file_name), videos))
-    print(video_paths)
 
     return render_template('sandbox.html', gallery=video_paths)
 
@@ -25,12 +24,29 @@ def welcome(name):
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():
     if request.method == 'POST':
+        if 'id' not in request.args:
+            return 'No id set'
+        id = request.args.get('id')
+
+        if 'video' not in request.files:
+            return 'No file attatched'
+
         file = request.files['video']
         if file.filename == '':
             return 'No file selected'
-        file.save('static/videos/' + secure_filename(file.filename))
+        if not os.path.exists(f'static/videos/{id}'):
+            os.makedirs(f'static/videos/{id}')
+        file.save(f'static/videos/{id}/' + secure_filename(file.filename))
         return 'OK'
-    return 'Nothing to see here'
+    return '''
+    <!doctype html>
+    <title>Upload new File</title>
+    <h1>Upload new File</h1>
+    <form method=post enctype=multipart/form-data>
+      <input type=file name=video>
+      <input type=submit value=Upload>
+    </form>
+    '''
 
 @app.route('/api/cat', methods = ['GET', 'POST'])
 def cat():
