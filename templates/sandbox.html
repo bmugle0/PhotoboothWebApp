@@ -21,11 +21,26 @@
     <div class="container">
         {% for video in gallery %}
         <div>
-            <video controls width="250">
+            <video muted width="250" class="gallery_item">
                 <source src="{{video}}" type="video/mp4" />
             </video>
         </div>
         {% endfor %}
+        <script>
+            const videos = document.querySelectorAll('.gallery_item');
+
+            videos.forEach(video => {
+
+                video.addEventListener('mouseenter', () => {
+                    video.play();
+                });
+                
+                video.addEventListener('mouseleave', () => {
+                    video.pause();
+                    video.currentTime = 0;
+                });
+             });
+        </script>
     </div>
 </body>
 </html>
