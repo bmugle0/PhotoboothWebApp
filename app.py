@@ -10,10 +10,14 @@ UPLOAD_FOLDER = ''
 def index():
     return render_template("index.html")
 
+@app.route('/sandbox/<event_id>')
 @app.route('/sandbox')
-def sandbox():
-    videos = os.listdir('static/videos')
-    video_paths = list(map(lambda file_name: url_for('static', filename='videos/' + file_name), videos))
+def sandbox(event_id=''):
+    if not os.path.isdir(f'static/videos/{event_id}'):
+        return render_template('sandbox.html', gallery=[])
+
+    videos = os.listdir(f'static/videos/{event_id}')
+    video_paths = list(map(lambda file_name: url_for('static', filename=f'videos/{event_id}' + file_name), videos))
 
     return render_template('sandbox.html', gallery=video_paths)
 

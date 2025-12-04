@@ -44,8 +44,12 @@
             video.addEventListener('click', () => {
                 popup = document.getElementById('sharingbackdrop');
                 popup_video = document.getElementById('sharingvideo');
+                download_button = document.getElementById('downloadvideo');
+
                 video_path = video.currentSrc;
                 popup_video.src = video_path;
+                download_button.href = video_path;
+
                 popup.showPopover();
             });
             });
@@ -54,7 +58,8 @@
         <div id="sharingbox">
             <button popovertarget="sharingbackdrop">Close</button>
             <hr>
-            <video controls width="200" src="" id="sharingvideo"></video>
+            <video controls width="400" src="" id="sharingvideo"></video>
+            <a href="" id="downloadvideo" download>Download</a>
         </div>
     </div>
 </body>
