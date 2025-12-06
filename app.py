@@ -1,6 +1,7 @@
-from flask import Flask, render_template, jsonify, request, url_for
+from flask import Flask, render_template, jsonify, request, url_for, Response
 from werkzeug.utils import secure_filename
-import os
+import os, io
+import qrcode as qr
 
 app = Flask(__name__)
 
@@ -51,6 +52,17 @@ def upload_image():
       <input type=submit value=Upload>
     </form>
     '''
+
+@app.route('/api/generate-qr/<path:subpath>')
+def generate_download_qr(subpath):
+    print(f'Requested subpath: {subpath}')
+
+    img = qr.make(subpath)
+    file_object = io.BytesIO()
+    img.save(file_object, 'PNG')
+    file_object.seek(0)
+
+    return Response(file_object, mimetype='image/png')
 
 @app.route('/api/cat', methods = ['GET', 'POST'])
 def cat():
