@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify, request, url_for, Response
+from flask import Flask, render_template, jsonify, request, url_for, Response, send_from_directory
 from werkzeug.utils import secure_filename
 import os, io
 import qrcode as qr
@@ -18,7 +18,7 @@ def sandbox(event_id=''):
         return render_template('sandbox.html', gallery=[])
 
     videos = os.listdir(f'static/videos/{event_id}')
-    video_paths = list(map(lambda file_name: url_for('static', filename=f'videos/{event_id}' + file_name), videos))
+    video_paths = list(map(lambda file_name: url_for('static', filename=f'videos/{event_id}/' + file_name), videos))
 
     return render_template('sandbox.html', gallery=video_paths)
 
@@ -63,6 +63,16 @@ def generate_download_qr(subpath):
     file_object.seek(0)
 
     return Response(file_object, mimetype='image/png')
+
+@app.route('/download/<event_id>/<filename>')
+def download_video(event_id, filename):
+    directory = "static/videos"
+
+    return send_from_directory(
+        directory + f'/{event_id}',
+        filename,
+        as_attachment=True
+    )
 
 @app.route('/api/cat', methods = ['GET', 'POST'])
 def cat():
