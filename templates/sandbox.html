@@ -51,7 +51,9 @@
                 popup_video.src = video_path;
                 download_button.href = video_path;
 
-                qr_code.src = "/api/generate-qr/" + video_path
+                urlObj = new URL(video_path)
+                path = urlObj.pathname
+                qr_code.src = "/api/generate-qr" + path
 
                 popup.showPopover();
             });

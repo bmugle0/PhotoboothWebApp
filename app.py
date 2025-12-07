@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify, request, url_for, Response, send_from_directory
+from flask import Flask, render_template, jsonify, request, url_for, Response, send_file
 from werkzeug.utils import secure_filename
 import os, io
 import qrcode as qr
@@ -55,24 +55,16 @@ def upload_image():
 
 @app.route('/api/generate-qr/<path:subpath>')
 def generate_download_qr(subpath):
-    print(f'Requested subpath: {subpath}')
-
-    img = qr.make(subpath)
+    img = qr.make(url_for('download_video', subpath=subpath, _external=True))
     file_object = io.BytesIO()
     img.save(file_object, 'PNG')
     file_object.seek(0)
 
     return Response(file_object, mimetype='image/png')
 
-@app.route('/download/<event_id>/<filename>')
-def download_video(event_id, filename):
-    directory = "static/videos"
-
-    return send_from_directory(
-        directory + f'/{event_id}',
-        filename,
-        as_attachment=True
-    )
+@app.route('/download/<path:subpath>')
+def download_video(subpath):
+    return send_file(subpath, as_attachment=True)
 
 @app.route('/api/cat', methods = ['GET', 'POST'])
 def cat():
