@@ -16,9 +16,9 @@ def index():
 def gallery(event_id=''):
     if not event_exists(event_id):
         #Return an event doesn't exist page
-        return render_template('gallery.html', gallery=[])
+        return render_template('event_not_found.html')
 
-    videos = os.listdir(f'static/videos/{event_id}')
+    videos = [f for f in os.listdir(f'static/videos/{event_id}') if os.path.isfile(f'static/videos/{event_id}/{f}')]
     video_paths = list(map(lambda file_name: url_for('static', filename=f'videos/{event_id}/' + file_name), videos))
 
     return render_template('gallery.html', gallery=video_paths)
