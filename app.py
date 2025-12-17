@@ -11,17 +11,17 @@ UPLOAD_FOLDER = ''
 def index():
     return render_template("index.html")
 
-@app.route('/sandbox/<event_id>')
-@app.route('/sandbox')
-def sandbox(event_id=''):
+@app.route('/gallery/<event_id>')
+@app.route('/gallery')
+def gallery(event_id=''):
     if not event_exists(event_id):
         #Return an event doesn't exist page
-        return render_template('sandbox.html', gallery=[])
+        return render_template('gallery.html', gallery=[])
 
     videos = os.listdir(f'static/videos/{event_id}')
     video_paths = list(map(lambda file_name: url_for('static', filename=f'videos/{event_id}/' + file_name), videos))
 
-    return render_template('sandbox.html', gallery=video_paths)
+    return render_template('gallery.html', gallery=video_paths)
 
 @app.route("/name/<name>")
 def welcome(name):
