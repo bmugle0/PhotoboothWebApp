@@ -14,7 +14,8 @@ def index():
 @app.route('/sandbox/<event_id>')
 @app.route('/sandbox')
 def sandbox(event_id=''):
-    if not os.path.isdir(f'static/videos/{event_id}'):
+    if not event_exists(event_id):
+        #Return an event doesn't exist page
         return render_template('sandbox.html', gallery=[])
 
     videos = os.listdir(f'static/videos/{event_id}')
@@ -39,7 +40,8 @@ def upload_image():
         file = request.files['video']
         if file.filename == '':
             return 'No file selected'
-        if not os.path.exists(f'static/videos/{id}'):
+        if not event_exists(id):
+            #This will eventually be replaced with an error instead of creating an event
             os.makedirs(f'static/videos/{id}')
         file.save(f'static/videos/{id}/' + secure_filename(file.filename))
         return 'OK'
@@ -66,10 +68,5 @@ def generate_download_qr(subpath):
 def download_video(subpath):
     return send_file(subpath, as_attachment=True)
 
-@app.route('/api/cat', methods = ['GET', 'POST'])
-def cat():
-    if request.method == 'POST':
-        raw_body = request.get_data()
-        decoded_body = raw_body.decode()
-        return decoded_body
-    return 'POST something to this page and you will get it right back'
+def event_exists(id):
+    return os.path.exists(f'static/videos/{id}')
