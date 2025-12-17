@@ -18,55 +18,61 @@
     <p>Here is a gallery</p>
     <img src="{{url_for('static', filename='images/squirtle.webp')}}" height="100px" width="100px"/>
     <hr>
-    <div class="container">
-        {% for video in gallery %}
-        <div>
-            <video muted width="250" class="gallery_item">
-                <source src="{{video}}" type="video/mp4" />
-            </video>
+    {% if gallery %}
+        <div class="container">
+            {% for video in gallery %}
+            <div>
+                <video muted width="250" class="gallery_item">
+                    <source src="{{video}}" type="video/mp4" />
+                </video>
+            </div>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
-    <script>
-        const videos = document.querySelectorAll('.gallery_item');
+        <script>
+            const videos = document.querySelectorAll('.gallery_item');
 
-        videos.forEach(video => {
+            videos.forEach(video => {
 
-            video.addEventListener('mouseenter', () => {
-                video.play();
-            });
-            
-            video.addEventListener('mouseleave', () => {
-                video.pause();
-                video.currentTime = 0;
-            });
+                video.addEventListener('mouseenter', () => {
+                    video.play();
+                });
+                
+                video.addEventListener('mouseleave', () => {
+                    video.pause();
+                    video.currentTime = 0;
+                });
 
-            video.addEventListener('click', () => {
-                popup = document.getElementById('sharingbackdrop');
-                popup_video = document.getElementById('sharingvideo');
-                download_button = document.getElementById('downloadvideo');
-                qr_code = document.getElementById("qrcode");
+                video.addEventListener('click', () => {
+                    popup = document.getElementById('sharingbackdrop');
+                    popup_video = document.getElementById('sharingvideo');
+                    download_button = document.getElementById('downloadvideo');
+                    qr_code = document.getElementById("qrcode");
 
-                video_path = video.currentSrc;
-                popup_video.src = video_path;
-                download_button.href = video_path;
+                    video_path = video.currentSrc;
+                    popup_video.src = video_path;
+                    download_button.href = video_path;
 
-                urlObj = new URL(video_path)
-                path = urlObj.pathname
-                qr_code.src = "/api/generate-qr" + path
+                    urlObj = new URL(video_path)
+                    path = urlObj.pathname
+                    qr_code.src = "/api/generate-qr" + path
 
-                popup.showPopover();
-            });
-            });
-    </script>
-    <div popover id="sharingbackdrop">
-        <div id="sharingbox">
-            <button popovertarget="sharingbackdrop">Close</button>
-            <hr>
-            <video controls width="400" src="" id="sharingvideo"></video>
-            <a href="" id="downloadvideo" download>Download</a>
-            <img width="100" id="qrcode">
+                    popup.showPopover();
+                });
+                });
+        </script>
+        <div popover id="sharingbackdrop">
+            <div id="sharingbox">
+                <button popovertarget="sharingbackdrop">Close</button>
+                <hr>
+                <video controls width="400" src="" id="sharingvideo"></video>
+                <a href="" id="downloadvideo" download>Download</a>
+                <img width="100" id="qrcode">
+            </div>
         </div>
-    </div>
+    {% else %}
+        <h1>There's nothing here yet</h1>
+        <p>You better get out there and make some memories!</p>
+    {% endif %}
+
 </body>
 </html>
