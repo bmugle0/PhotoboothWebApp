@@ -2,11 +2,28 @@ from flask import Flask, render_template, jsonify, request, url_for, Response, s
 from werkzeug.utils import secure_filename
 import os, io
 import qrcode as qr
+import sqlite3 as sql
+import click
 
+#Set up Flask
 app = Flask(__name__)
+app.config['DATABASE'] = 'events.db'
 
-UPLOAD_FOLDER = ''
+#Set up the database
+#db = sql.connect(app.config['DATABASE'])
+#db.row_factory = sql.Row
 
+#Database commands
+@app.cli.command('init-db')
+def init_db():
+    with sql.connect(app.config['DATABASE']) as db:
+        cursor = db.cursor()
+        with open('schema.sql', 'r', encoding='utf-8') as f:
+            cursor.executescript(f.read())
+            db.commit()
+    click.echo('Database Initialized')
+
+#Flask Routes
 @app.route("/")
 def index():
     return render_template("index.html")
