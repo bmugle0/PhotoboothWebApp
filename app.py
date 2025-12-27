@@ -9,14 +9,15 @@ import click
 app = Flask(__name__)
 app.config['DATABASE'] = 'events.db'
 
-#Set up the database
-#db = sql.connect(app.config['DATABASE'])
-#db.row_factory = sql.Row
-
 #Database commands
+def get_db():
+    db = sql.connect(app.config['DATABASE'])
+    db.row_factory = sql.Row
+    return db
+
 @app.cli.command('init-db')
 def init_db():
-    with sql.connect(app.config['DATABASE']) as db:
+    with get_db() as db:
         cursor = db.cursor()
         with open('schema.sql', 'r', encoding='utf-8') as f:
             cursor.executescript(f.read())
