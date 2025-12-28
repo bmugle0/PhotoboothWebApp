@@ -51,8 +51,20 @@ def get_events():
         rows = cursor.fetchall()
     return rows
 
-@app.cli.command('get-events')
-def get_events_command():
+@app.cli.command('get-event')
+@click.argument('id')
+def get_event(id):
+    with get_db() as db:
+        cur = db.cursor()
+        cur.execute('SELECT * FROM events WHERE id = ?', (id))
+        row = cur.fetchone()
+        columns = row.keys()
+        for key, value in zip(columns, row):
+            click.echo(f'{key}: {value}, ', nl=False)
+        click.echo()
+
+@app.cli.command('get-all-events')
+def get_all_events_command():
     for row in get_events():
         columns = row.keys()
         for key, value in zip(columns, row):
