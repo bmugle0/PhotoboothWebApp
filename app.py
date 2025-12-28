@@ -4,6 +4,7 @@ import os, io
 import qrcode as qr
 import sqlite3 as sql
 import click
+import random, string
 
 #Set up Flask
 app = Flask(__name__)
@@ -24,7 +25,40 @@ def init_db():
             db.commit()
     click.echo('Database Initialized')
 
-#Flask Routes
+def create_event(name, code, media_path):
+    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path)
+VALUES(?,?,?)'''
+    with get_db() as db:
+        cursor = db.cursor()
+        cursor.execute(insert_statement, (name, code, media_path))
+        db.commit()
+        last_row = cursor.lastrowid
+    return last_row
+
+@app.cli.command('create-event')
+@click.argument('name')
+def create_event_command(name):
+        characters = string.ascii_uppercase + string.digits
+        random_code = ''.join(random.choice(characters) for _ in range(8))
+
+        response = create_event(name, random_code, f'static/videos/{random_code}')
+        click.echo(response)
+
+def get_events():
+    with get_db() as db:
+        cursor = db.cursor()
+        cursor.execute('SELECT * FROM events')
+        rows = cursor.fetchall()
+    return rows
+
+@app.cli.command('get-events')
+def get_events_command():
+    for row in get_events():
+        columns = row.keys()
+        for key, value in zip(columns, row):
+            click.echo(f'{key}: {value}, ', nl=False)
+        click.echo()
+
 @app.route("/")
 def index():
     return render_template("index.html")
