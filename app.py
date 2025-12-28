@@ -87,10 +87,6 @@ def gallery(event_id=''):
 
     return render_template('gallery.html', gallery=video_paths)
 
-@app.route("/name/<name>")
-def welcome(name):
-    return 'Hello %s!' % name
-
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():
     if request.method == 'POST':
