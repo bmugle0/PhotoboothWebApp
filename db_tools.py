@@ -1,11 +1,17 @@
 import click, string, random
 import sqlite3 as sql
-from flask import current_app
+from flask import current_app, g
 
 def get_db():
-    db = sql.connect(current_app.config['DATABASE'])
-    db.row_factory = sql.Row
-    return db
+    if "db" not in g:
+        g.dbdb = sql.connect(current_app.config['DATABASE'])
+        g.dbdb.row_factory = sql.Row
+    return g.db
+
+def close_db():
+    db = g.pop('db', None)
+    if db is not None:
+        db.close()
 
 @click.command('init-db')
 def init_db():

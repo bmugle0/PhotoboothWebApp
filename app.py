@@ -14,6 +14,8 @@ app.cli.add_command(db_tools.create_event_command)
 app.cli.add_command(db_tools.get_event)
 app.cli.add_command(db_tools.get_all_events_command)
 
+app.teardown_appcontext(db_tools.close_db)
+
 @app.route("/")
 def index():
     return render_template("index.html")
