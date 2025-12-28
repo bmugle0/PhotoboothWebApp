@@ -1,0 +1,70 @@
+import click, string, random
+import sqlite3 as sql
+from flask import current_app
+
+def get_db():
+    db = sql.connect(current_app.config['DATABASE'])
+    db.row_factory = sql.Row
+    return db
+
+@click.command('init-db')
+def init_db():
+    with get_db() as db:
+        cursor = db.cursor()
+        with open('schema.sql', 'r', encoding='utf-8') as f:
+            cursor.executescript(f.read())
+            db.commit()
+    click.echo('Database Initialized')
+
+def create_event(name, code, media_path):
+    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path)
+VALUES(?,?,?)'''
+    with get_db() as db:
+        cursor = db.cursor()
+        cursor.execute(insert_statement, (name, code, media_path))
+        db.commit()
+        last_row = cursor.lastrowid
+    return last_row
+
+@click.command('create-event')
+@click.argument('name')
+def create_event_command(name):
+        characters = string.ascii_uppercase + string.digits
+        random_code = ''.join(random.choice(characters) for _ in range(8))
+
+        response = create_event(name, random_code, f'static/videos/{random_code}')
+        click.echo(response)
+
+def get_events():
+    with get_db() as db:
+        cursor = db.cursor()
+        cursor.execute('SELECT * FROM events')
+        rows = cursor.fetchall()
+    return rows
+
+@click.command('get-event')
+@click.argument('id')
+def get_event(id):
+    with get_db() as db:
+        cur = db.cursor()
+        cur.execute('SELECT * FROM events WHERE id = ?', (id))
+        row = cur.fetchone()
+        columns = row.keys()
+        for key, value in zip(columns, row):
+            click.echo(f'{key}: {value}, ', nl=False)
+        click.echo()
+
+@click.command('get-all-events')
+def get_all_events_command():
+    for row in get_events():
+        columns = row.keys()
+        for key, value in zip(columns, row):
+            click.echo(f'{key}: {value}, ', nl=False)
+        click.echo()
+
+def get_path(event_code):
+    with get_db() as db:
+        cur = db.cursor()
+        cur.execute('SELECT media_path FROM events WHERE event_code = ?', (event_code,))
+        row = cur.fetchone()
+    return row['media_path']

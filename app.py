@@ -2,74 +2,17 @@ from flask import Flask, render_template, jsonify, request, url_for, Response, s
 from werkzeug.utils import secure_filename
 import os, io
 import qrcode as qr
-import sqlite3 as sql
-import click
-import random, string
+import db_tools
 
 #Set up Flask
 app = Flask(__name__)
 app.config['DATABASE'] = 'events.db'
 
 #Database commands
-def get_db():
-    db = sql.connect(app.config['DATABASE'])
-    db.row_factory = sql.Row
-    return db
-
-@app.cli.command('init-db')
-def init_db():
-    with get_db() as db:
-        cursor = db.cursor()
-        with open('schema.sql', 'r', encoding='utf-8') as f:
-            cursor.executescript(f.read())
-            db.commit()
-    click.echo('Database Initialized')
-
-def create_event(name, code, media_path):
-    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path)
-VALUES(?,?,?)'''
-    with get_db() as db:
-        cursor = db.cursor()
-        cursor.execute(insert_statement, (name, code, media_path))
-        db.commit()
-        last_row = cursor.lastrowid
-    return last_row
-
-@app.cli.command('create-event')
-@click.argument('name')
-def create_event_command(name):
-        characters = string.ascii_uppercase + string.digits
-        random_code = ''.join(random.choice(characters) for _ in range(8))
-
-        response = create_event(name, random_code, f'static/videos/{random_code}')
-        click.echo(response)
-
-def get_events():
-    with get_db() as db:
-        cursor = db.cursor()
-        cursor.execute('SELECT * FROM events')
-        rows = cursor.fetchall()
-    return rows
-
-@app.cli.command('get-event')
-@click.argument('id')
-def get_event(id):
-    with get_db() as db:
-        cur = db.cursor()
-        cur.execute('SELECT * FROM events WHERE id = ?', (id))
-        row = cur.fetchone()
-        columns = row.keys()
-        for key, value in zip(columns, row):
-            click.echo(f'{key}: {value}, ', nl=False)
-        click.echo()
-
-@app.cli.command('get-all-events')
-def get_all_events_command():
-    for row in get_events():
-        columns = row.keys()
-        for key, value in zip(columns, row):
-            click.echo(f'{key}: {value}, ', nl=False)
-        click.echo()
+app.cli.add_command(db_tools.init_db)
+app.cli.add_command(db_tools.create_event_command)
+app.cli.add_command(db_tools.get_event)
+app.cli.add_command(db_tools.get_all_events_command)
 
 @app.route("/")
 def index():
@@ -86,6 +29,11 @@ def gallery(event_id=''):
     video_paths = list(map(lambda file_name: url_for('static', filename=f'videos/{event_id}/' + file_name), videos))
 
     return render_template('gallery.html', gallery=video_paths)
+
+@app.route('/admin')
+def admin():
+    events = db_tools.get_events()
+    return render_template('event_management.html', events=events)
 
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():
