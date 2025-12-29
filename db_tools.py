@@ -77,4 +77,6 @@ def get_path(event_code):
         cur = db.cursor()
         cur.execute('SELECT media_path FROM events WHERE event_code = ?', (event_code,))
         row = cur.fetchone()
-    return row['media_path']
+    if row:
+        return row['media_path']
+    return row
