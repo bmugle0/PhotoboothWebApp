@@ -4,20 +4,29 @@
     <title>{{event_name}} Gallery</title>
 <style>
 .container {
-    display: grid;
-    grid-template-columns: auto auto auto;
-    padding: 10px;
+    background-color: #283942;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 25px;
+    place-items: center;
 }
 .container div {
-    border: 1px solid black;
+    background-color: #3d5764;
+    margin: 10px;
     padding: 10px;
+    box-shadow: 5px 5px 5px 1px;
+    border-radius: 10px;
+}
+.center-text {
+    text-align: center;
+}
+.gallery_item {
+    border-radius: 10px;
 }
 </style>
 </head>
 <body>
-    <p>Here is a gallery</p>
-    <img src="{{url_for('static', filename='images/squirtle.webp')}}" height="100px" width="100px"/>
-    <h1>{{event_name}}</h1>
+    <h1 class="center-text">{{event_name}}</h1>
     <hr>
     {% if gallery %}
         <div class="container">
@@ -66,6 +75,7 @@
                 <button popovertarget="sharingbackdrop">Close</button>
                 <hr>
                 <video controls width="400" src="" id="sharingvideo"></video>
+                <br>
                 <a href="" id="downloadvideo" download>Download</a>
                 <img width="100" id="qrcode">
             </div>
