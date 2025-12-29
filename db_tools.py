@@ -4,11 +4,11 @@ from flask import current_app, g
 
 def get_db():
     if "db" not in g:
-        g.dbdb = sql.connect(current_app.config['DATABASE'])
-        g.dbdb.row_factory = sql.Row
+        g.db = sql.connect(current_app.config['DATABASE'])
+        g.db.row_factory = sql.Row
     return g.db
 
-def close_db():
+def close_db(error):
     db = g.pop('db', None)
     if db is not None:
         db.close()
@@ -22,12 +22,13 @@ def init_db():
             db.commit()
     click.echo('Database Initialized')
 
-def create_event(name, code, media_path):
-    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path)
-VALUES(?,?,?)'''
+def create_event(name, code, media_path, starts_at, expires_at):
+    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path,starts_at,expires_at)
+VALUES(?,?,?,?,?)'''
+    values = name, code, media_path, starts_at, expires_at
     with get_db() as db:
         cursor = db.cursor()
-        cursor.execute(insert_statement, (name, code, media_path))
+        cursor.execute(insert_statement, values)
         db.commit()
         last_row = cursor.lastrowid
     return last_row
@@ -38,7 +39,7 @@ def create_event_command(name):
         characters = string.ascii_uppercase + string.digits
         random_code = ''.join(random.choice(characters) for _ in range(8))
 
-        response = create_event(name, random_code, f'static/videos/{random_code}')
+        response = create_event(name, random_code, f'static/videos/{random_code}', '2025-12-28', '2025-12-29')
         click.echo(response)
 
 def get_events():
