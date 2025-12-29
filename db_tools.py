@@ -88,8 +88,6 @@ def delete_event(id):
     delete_statement = 'DELETE FROM events WHERE id = ?'
     db = get_db()
     cur = db.cursor()
-    try:
-        cur.execute(delete_statement, (id,))
-        db.commit()
-    except sql.OperationalError as e:
-        print(e)
+    cur.execute(delete_statement, (id,))
+    db.commit()
+    click.echo('Ok')
