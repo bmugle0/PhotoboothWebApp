@@ -27,9 +27,11 @@ def gallery(event_id=''):
     if not event_exists(event_id):
         #Return an event doesn't exist page
         return render_template('event_not_found.html')
+    media_path = db_tools.get_path(event_id)
+    print(media_path)
 
-    videos = [f for f in os.listdir(f'static/videos/{event_id}') if os.path.isfile(f'static/videos/{event_id}/{f}')]
-    video_paths = list(map(lambda file_name: url_for('static', filename=f'videos/{event_id}/' + file_name), videos))
+    videos = [f for f in os.listdir(media_path) if os.path.isfile(media_path + f'/{f}')]
+    video_paths = list(map(lambda file_name: '/' + media_path + '/' + file_name, videos))
 
     return render_template('gallery.html', gallery=video_paths)
 
@@ -52,9 +54,8 @@ def upload_image():
         if file.filename == '':
             return 'No file selected'
         if not event_exists(id):
-            #This will eventually be replaced with an error instead of creating an event
-            os.makedirs(f'static/videos/{id}')
-        file.save(f'static/videos/{id}/' + secure_filename(file.filename))
+            return 'Event doesn\'t exist'
+        file.save(f'{db_tools.get_path(id)}/' + secure_filename(file.filename))
         return 'OK'
     return '''
     <!doctype html>
@@ -80,4 +81,4 @@ def download_video(subpath):
     return send_file(subpath, as_attachment=True)
 
 def event_exists(id):
-    return os.path.exists(f'static/videos/{id}')
+    return bool(db_tools.get_path(id))
