@@ -65,7 +65,7 @@ def get_event(id):
         click.echo()
 
 @click.command('list-events')
-def get_all_events_command():
+def list_events_command():
     for row in list_events():
         columns = row.keys()
         for key, value in zip(columns, row):

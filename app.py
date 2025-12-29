@@ -12,7 +12,7 @@ app.config['DATABASE'] = 'events.db'
 app.cli.add_command(db_tools.init_db)
 app.cli.add_command(db_tools.create_event_command)
 app.cli.add_command(db_tools.get_event)
-app.cli.add_command(db_tools.get_all_events_command)
+app.cli.add_command(db_tools.list_events_command)
 
 app.teardown_appcontext(db_tools.close_db)
 
