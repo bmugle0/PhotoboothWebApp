@@ -28,9 +28,8 @@ def gallery(event_id=''):
         #Return an event doesn't exist page
         return render_template('event_not_found.html')
     media_path = db_tools.get_path(event_id)
-    print(media_path)
 
-    videos = [f for f in os.listdir(media_path) if os.path.isfile(media_path + f'/{f}')]
+    videos = [f for f in os.listdir(media_path) if os.path.isfile(os.path.join(media_path, f))]
     video_paths = list(map(lambda file_name: '/' + media_path + '/' + file_name, videos))
 
     return render_template('gallery.html', gallery=video_paths)
@@ -55,7 +54,7 @@ def upload_image():
             return 'No file selected'
         if not event_exists(id):
             return 'Event doesn\'t exist'
-        file.save(f'{db_tools.get_path(id)}/' + secure_filename(file.filename))
+        file.save(os.path.join(db_tools.get_path(id), secure_filename(file.filename)))
         return 'OK'
     return '''
     <!doctype html>
