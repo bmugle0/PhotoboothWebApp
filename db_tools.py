@@ -1,4 +1,4 @@
-import click, string, random
+import click, string, random, os
 import sqlite3 as sql
 from flask import current_app, g
 
@@ -39,7 +39,10 @@ def create_event_command(name):
         characters = string.ascii_uppercase + string.digits
         random_code = ''.join(random.choice(characters) for _ in range(8))
 
-        response = create_event(name, random_code, f'static/videos/{random_code}', '2025-12-28', '2025-12-29')
+        media_path = f'static/videos/{random_code}'
+        os.makedirs(media_path)
+
+        response = create_event(name, random_code, media_path, '2025-12-28', '2025-12-29')
         click.echo(response)
 
 def get_events():
