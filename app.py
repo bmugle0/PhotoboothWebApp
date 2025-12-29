@@ -80,3 +80,12 @@ def download_video(subpath):
 
 def event_exists(id):
     return os.path.exists(f'static/videos/{id}')
+
+def get_event_path(id):
+    with db_tools.get_db() as db:
+        cur = db.cursor()
+        cur.execute('SELECT media_path FROM events WHERE event_code = ?', (id,))
+        row = cur.fetchone()
+    if row:
+        return row['media_path']
+    return row
