@@ -80,3 +80,16 @@ def get_path(event_code):
     if row:
         return row['media_path']
     return row
+
+@click.command('delete-event')
+@click.argument('id')
+def delete_event(id):
+    #Don't Forget to add: delete the event media directory as well
+    delete_statement = 'DELETE FROM events WHERE id = ?'
+    db = get_db()
+    cur = db.cursor()
+    try:
+        cur.execute(delete_statement, (id,))
+        db.commit()
+    except sql.OperationalError as e:
+        print(e)
