@@ -45,7 +45,7 @@ def create_event_command(name):
         response = create_event(name, random_code, media_path, '2025-12-28', '2025-12-29')
         click.echo(response)
 
-def get_events():
+def list_events():
     with get_db() as db:
         cursor = db.cursor()
         cursor.execute('SELECT * FROM events')
@@ -64,9 +64,9 @@ def get_event(id):
             click.echo(f'{key}: {value}, ', nl=False)
         click.echo()
 
-@click.command('get-all-events')
+@click.command('list-events')
 def get_all_events_command():
-    for row in get_events():
+    for row in list_events():
         columns = row.keys()
         for key, value in zip(columns, row):
             click.echo(f'{key}: {value}, ', nl=False)
