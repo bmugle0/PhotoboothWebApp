@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>My Event Gallery</title>
+    <title>{{event_name}} Gallery</title>
 <style>
 .container {
     display: grid;
@@ -17,6 +17,7 @@
 <body>
     <p>Here is a gallery</p>
     <img src="{{url_for('static', filename='images/squirtle.webp')}}" height="100px" width="100px"/>
+    <h1>{{event_name}}</h1>
     <hr>
     {% if gallery %}
         <div class="container">

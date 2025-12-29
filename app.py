@@ -32,7 +32,9 @@ def gallery(event_id=''):
     videos = [f for f in os.listdir(media_path) if os.path.isfile(os.path.join(media_path, f))]
     video_paths = list(map(lambda file_name: '/' + media_path + '/' + file_name, videos))
 
-    return render_template('gallery.html', gallery=video_paths)
+    event_name = db_tools.get_name(event_id)
+
+    return render_template('gallery.html', gallery=video_paths, event_name=event_name)
 
 @app.route('/admin')
 def admin():

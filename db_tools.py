@@ -81,6 +81,15 @@ def get_path(event_code):
         return row['media_path']
     return row
 
+def get_name(event_code):
+    db = get_db()
+    cur = db.cursor()
+    cur.execute('SELECT event_name FROM events WHERE event_code = ?', (event_code,))
+    row = cur.fetchone()
+    if row:
+        return row['event_name']
+    return row
+
 @click.command('delete-event')
 @click.argument('id')
 def delete_event(id):
