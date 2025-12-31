@@ -43,6 +43,11 @@ hr {
 .btn:hover{
     background-color: #202d35;
 }
+.sharingoptions {
+    display: flex;
+    margin: 10px;
+    gap: 5px;
+}
 #sharingbackdrop {
     position: fixed;
     top: 0;
@@ -60,10 +65,20 @@ hr {
     padding: 15px;
     border: 5px solid #283942;
     border-radius: 15px;
+    max-height: 90%;
+    overflow: auto;
+    scroll-behavior: smooth;
 }
 #sharingvideo {
     border: 2px solid #283942;
     box-shadow: 1px 1px 5px 2px;
+    display: block;
+    margin: 15px auto 15px;
+}
+#qrcode {
+    display: block;
+    margin: 40px auto 20px;
+    width: 75%;
 }
 </style>
 </head>
@@ -118,11 +133,16 @@ hr {
                 <hr>
                 <video controls width="400" src="" id="sharingvideo"></video>
                 <hr>
-                <a href="" id="downloadvideo" download>
-                    <button class="btn">Download</button>
-                </a>
-                <button class="btn">QR</button>
-                <img width="100" id="qrcode">
+                <div class="sharingoptions">
+                    <a href="" id="downloadvideo" download>
+                        <button class="btn">Download</button>
+                    </a>
+                    <a href="#qrcode">
+                        <button class="btn">QR</button>
+                    </a>
+                </div>
+                <hr>
+                <img id="qrcode">
             </div>
         </div>
     {% else %}
