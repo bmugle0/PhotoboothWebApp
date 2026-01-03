@@ -2,16 +2,8 @@
 <html lang="en">
 <head>
     <title>{{event_name}} Gallery</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 <style>
-body {
-    background-color: #283942;
-}
-h1 {
-    color: whitesmoke;
-}
-hr {
-    color: whitesmoke;
-}
 .container {
     display: flex;
     flex-wrap: wrap;
@@ -25,23 +17,19 @@ hr {
     box-shadow: 5px 5px 5px 1px;
     border-radius: 15px;
 }
-.center-text {
-    text-align: center;
-}
 .gallery_item {
     border-radius: 10px;
 }
-.btn {
-    background-color: #283942;
-    border: none;
-    color: whitesmoke;
-    padding: 10px 12px;
-    font-size: 20px;
-    cursor: pointer;
-    border-radius: 10px;
+.sharingoptions {
+    display: flex;
+    margin: 10px;
+    gap: 5px;
 }
-.btn:hover{
-    background-color: #202d35;
+#sharingbackdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
 }
 .sharingoptions {
     display: flex;
