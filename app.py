@@ -45,10 +45,10 @@ def admin():
 def request_booking():
     if request.method == 'GET':
         return render_template('request_booking.html')
-    email = request.form['email']
-    date = request.form['date']
-    location = request.form['location']
-    return 'OK'
+    request_info = 'date', 'starttime', 'endtime', 'location', 'name', 'email', 'phone', 'eventtype'
+    date, start_time, end_time, location, name, email, phone_number, event_type = map(lambda item: request.form[item], request_info)
+    db_tools.create_booking_request(date, start_time, end_time, location, name, email, phone_number, event_type)
+    return 'Request sent'
 
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():

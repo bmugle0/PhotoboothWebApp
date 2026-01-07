@@ -100,3 +100,15 @@ def delete_event(id):
     cur.execute(delete_statement, (id,))
     db.commit()
     click.echo('Ok')
+
+def create_booking_request(date, start_time, end_time, location, name, email, phone_number, event_type):
+    create_statement = '''INSERT INTO booking_requests(event_date, start_time, end_time, location, name, email, phone_number, event_type)
+    VALUES(?,?,?,?,?,?,?,?)'''
+    values = date, start_time, end_time, location, name, email, phone_number, event_type
+    lower_values = tuple(map(lambda s: s.lower(), values))
+    db = get_db()
+    cur = db.cursor()
+    cur.execute(create_statement, lower_values)
+    db.commit()
+    last_row = cur.lastrowid
+    return last_row

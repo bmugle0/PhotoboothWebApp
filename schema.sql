@@ -6,3 +6,14 @@ CREATE TABLE IF NOT EXISTS events (
     starts_at DATE NOT NULL,
     expires_at DATE NOT NULL
 );
+CREATE TABLE IF NOT EXISTS booking_requests (
+    request_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME NOT NULL,
+    location TEXT NOT NULL,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone_number TEXT NOT NULL,
+    event_type TEXT NOT NULL
+)
