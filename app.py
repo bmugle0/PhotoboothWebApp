@@ -79,7 +79,7 @@ def upload_image():
 
 @app.route('/api/generate-qr/<path:subpath>')
 def generate_download_qr(subpath):
-    img = qr.make(url_for('download_video', subpath=subpath, _external=True))
+    img = qr.make(url_for('download_video', subpath=secure_filename(subpath), _external=True))
     file_object = io.BytesIO()
     img.save(file_object, 'PNG')
     file_object.seek(0)
@@ -88,7 +88,7 @@ def generate_download_qr(subpath):
 
 @app.route('/download/<path:subpath>')
 def download_video(subpath):
-    return send_file(subpath, as_attachment=True)
+    return send_file(secure_filename(subpath), as_attachment=True)
 
 def event_exists(id):
     return bool(db_tools.get_path(id))
