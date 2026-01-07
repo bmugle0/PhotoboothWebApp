@@ -1,29 +1,34 @@
+:root {
+    --primary-bg-color: #283942;
+    --primary-txt-color: whitesmoke;
+    --secondary-bg-color: #202d35;
+}
 body {
-    background-color: #283942;
+    background-color: var(--primary-bg-color);
 }
 h1 {
-    color: whitesmoke;
+    color: var(--primary-txt-color);
 }
 hr {
-    color: whitesmoke;
+    color: var(--primary-txt-color);
 }
 p {
-    color: whitesmoke;
+    color: var(--primary-txt-color);
 }
 label {
-    color: whitesmoke;
+    color: var(--primary-txt-color);
 }
 .btn {
-    background-color: #283942;
+    background-color: var(--primary-bg-color);
     border: none;
-    color: whitesmoke;
+    color: var(--primary-txt-color);
     padding: 10px 12px;
     font-size: 20px;
     cursor: pointer;
     border-radius: 10px;
 }
 .btn:hover{
-    background-color: #202d35;
+    background-color: var(--secondary-bg-color);
 }
 .center-text {
     text-align: center;
