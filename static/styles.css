@@ -10,6 +10,9 @@ hr {
 p {
     color: whitesmoke;
 }
+label {
+    color: whitesmoke;
+}
 .btn {
     background-color: #283942;
     border: none;

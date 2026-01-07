@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Booking Request</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    </head>
+    <body>
+        <form method="post">
+            <label for="date_input">Date:</label>
+            <input type="date" name="date" id="date_input" required>
+            <br>
+            <label for="starttime_input">From:</label>
+            <input type="time" name="starttime" id="starttime_input" required>
+            <label for="endtime_input">to:</label>
+            <input type="time" name="endtime" id="endtime_input" required>
+            <br>
+            <label for="location_input">Location:</label>
+            <input name="location" id="location_input" required>
+            <br>
+            <label for="name_input">Name:</label>
+            <input name="name" id="name_input" placeholder="John Doe" required>
+            <br>
+            <label for="email_input">Email:</label>
+            <input type="email" name="email" id="email_input" placeholder="JohnDoe@gmail.com" required>
+            <br>
+            <label for="phone_input">Phone Number:</label>
+            <input type="tel" name="phone" id="phone_input" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="360-123-456" required>
+            <br>
+            <label for="eventtype_input">Event Type:</label>
+            <input list="eventtypes" name="eventtype" id="eventtype_input" required>
+            <datalist id="eventtypes">
+                <option value="birthday"></option>
+                <option value="wedding"></option>
+                <option value="corporate"></option>
+                <option value="private"></option>
+                <option value="public"></option>
+            </datalist>
+            <br>
+            <input type="submit" value="Submit">
+        </form>
+    </body>
+</html>

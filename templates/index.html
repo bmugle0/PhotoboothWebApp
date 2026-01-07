@@ -4,16 +4,14 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
     <style>
         body {
-            margin: 0;
             font-family: 'Tahoma', sans-serif;
         }
-        h1 {
-            margin: 10px
-        }
         .crop-container {
-            width: 100%;
+            width: 100vw;
             height: 30vh;
             overflow: hidden;
+            margin-left: calc(50% - 50vw);
+            margin-right: calc(50% - 50vw);
         }
         .crop-container img {
             margin-top: -30px;
@@ -41,11 +39,14 @@
     <h1 class="title">Best Side Booths</h1>
     <div class="container">
         <div class="crop-container">
-            <img src=" ">
+            <img src="/static/images/squirtle.webp">
         </div>
         <div class="overlay-text">With us, every side is your best side.</div>
     </div>
     <h1>
         Book your event with us today
     </h1>
+    <a href="/request">
+        <button>Book Here</button>
+    </a>
 </body>

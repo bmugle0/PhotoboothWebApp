@@ -41,6 +41,15 @@ def admin():
     events = db_tools.get_events()
     return render_template('event_management.html', events=events)
 
+@app.route('/request', methods=['GET', 'POST'])
+def request_booking():
+    if request.method == 'GET':
+        return render_template('request_booking.html')
+    email = request.form['email']
+    date = request.form['date']
+    location = request.form['location']
+    return 'OK'
+
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():
     if request.method == 'POST':
