@@ -6,7 +6,7 @@ import db_tools
 
 #Set up Flask
 app = Flask(__name__)
-app.config['DATABASE'] = 'events.db'
+app.config['DATABASE'] = 'bsbgallery_dev.db'
 
 #Database commands
 app.cli.add_command(db_tools.init_db)
