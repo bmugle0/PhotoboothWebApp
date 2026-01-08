@@ -8,7 +8,7 @@
         }
         .crop-container {
             width: 100vw;
-            height: 30vh;
+            height: 60vh;
             overflow: hidden;
             margin-left: calc(50% - 50vw);
             margin-right: calc(50% - 50vw);
@@ -23,25 +23,56 @@
         }
         .overlay-text {
             position: absolute;
-            top: 8px;
+            top: 20%;
             left: 50%;
             transform: translateX(-50%);
             font-size: 40px;
-            font-family: 'Brush Script MT', cursive;
+            font-family: 'Tahoma', sans-serif;
         }
         .title {
             margin: 10px;
             font-family: 'Tahoma', sans-serif;
         }
+        .nav_bar {
+            position: fixed;
+            z-index: 1;
+            margin: 0 -8px;
+            top: 0;
+            width: 100%;
+            display: flex;
+            align-items: stretch;
+            background-color: var(--primary-bg-color);
+        }
+        .nav_links {
+            display: flex;
+        }
+        .nav_links a {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            height: 100%;
+            color: var(--primary-txt-color);
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+        }
+        .nav_links a:hover {
+            background-color: var(--secondary-bg-color);
+        }
     </style>
 </head>
 <body>
-    <h1 class="title">Best Side Booths</h1>
+    <div class="nav_bar">
+        <h1 class="title">Best Side Booths</h1>
+        <div class="nav_links">
+            <a href="/">Home</a>
+            <a href="/gallery">Galleries</a>
+        </div>
+    </div>
     <div class="container">
         <div class="crop-container">
             <img src="/static/images/squirtle.webp">
         </div>
-        <div class="overlay-text">With us, every side is your best side.</div>
+        <div class="overlay-text">360 degree photo booths for every occasion</div>
     </div>
     <h1>
         Book your event with us today
@@ -49,4 +80,20 @@
     <a href="/request">
         <button>Book Here</button>
     </a>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
+    <p>Here are some words.</p>
 </body>
