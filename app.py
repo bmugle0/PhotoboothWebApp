@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify, request, url_for, Response, send_file
+from flask import Flask, render_template, jsonify, request, url_for, Response, send_file, redirect
 from werkzeug.utils import secure_filename
 import os, io
 import qrcode as qr
@@ -21,9 +21,12 @@ app.teardown_appcontext(db_tools.close_db)
 def index():
     return render_template("index.html")
 
-@app.route('/gallery/<event_id>')
 @app.route('/gallery')
-def gallery(event_id=''):
+def gallery_redirect():
+    return render_template('gallery_redirect.html')
+
+@app.route('/gallery/<event_id>')
+def gallery(event_id):
     if not event_exists(event_id):
         #Return an event doesn't exist page
         return render_template('event_not_found.html')
@@ -48,7 +51,7 @@ def request_booking():
     request_info = 'date', 'starttime', 'endtime', 'location', 'name', 'email', 'phone', 'eventtype'
     date, start_time, end_time, location, name, email, phone_number, event_type = map(lambda item: request.form[item], request_info)
     db_tools.create_booking_request(date, start_time, end_time, location, name, email, phone_number, event_type)
-    return 'Request sent'
+    return redirect(url_for('index'))
 
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():

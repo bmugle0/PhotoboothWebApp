@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html land="en">
+    <head>
+        <title>Event Galleries</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+        <style>
+            body {
+                margin: 0;
+            }
+            .img_container {
+                background-color: dimgray;
+                width: fit-content;
+            }
+            .img_container img {
+                display: block;
+                width: 100vw;
+                height: 100vh;
+                object-fit: cover;
+                mix-blend-mode: multiply;
+            }
+            .overlay {
+                position: fixed;
+                top: 40%;
+                left: 50%;
+                transform: translateX(-50%);
+                font-family: 'Tahoma', sans-serif;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-direction: column;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="img_container">
+            <img src="/static/images/squirtle.webp">
+        </div>
+        <div class="overlay">
+            <h1>Enter your event code</h1>
+            <div>
+                <input id="eventcode_input" placeholder="1A2B3C4D">
+                <button id="redirect" onclick="redirect()">Go</button>
+            </div>
+        </div>
+    </body>
+    <script>
+        function redirect() {
+            input = document.getElementById('eventcode_input').value;
+            window.location.href = '/gallery/' + input;
+        }
+        document.querySelector('#eventcode_input').addEventListener('keyup', event => {
+            console.log("enter")
+            if(event.key !== 'Enter') return;
+            document.querySelector('#redirect').click();
+            event.preventDefault();
+        });
+    </script>
+</html>
