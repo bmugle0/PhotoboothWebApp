@@ -56,9 +56,9 @@ def request_booking():
 @app.route('/api/upload', methods=['GET', 'POST'])
 def upload_image():
     if request.method == 'POST':
-        if 'id' not in request.args:
-            return 'No id set'
-        id = request.args.get('id')
+        if 'event_code' not in request.args:
+            return 'No event code present'
+        event_code = request.args.get('event_code')
 
         if 'video' not in request.files:
             return 'No file attatched'
@@ -66,9 +66,9 @@ def upload_image():
         file = request.files['video']
         if file.filename == '':
             return 'No file selected'
-        if not event_exists(id):
+        if not event_exists(event_code):
             return 'Event doesn\'t exist'
-        file.save(os.path.join(db_tools.get_path(id), secure_filename(file.filename)))
+        file.save(os.path.join(db_tools.get_path(event_code), secure_filename(file.filename)))
         return 'OK'
     return '''
     <!doctype html>
@@ -93,5 +93,5 @@ def generate_download_qr(subpath):
 def download_video(subpath):
     return send_file(secure_filename(subpath), as_attachment=True)
 
-def event_exists(id):
-    return bool(db_tools.get_path(id))
+def event_exists(event_code):
+    return bool(db_tools.get_path(event_code))
