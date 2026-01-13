@@ -1,8 +1,9 @@
 from flask import Flask, render_template, jsonify, request, url_for, Response, send_file, redirect
 from werkzeug.utils import secure_filename
-import os, io
+import os, io, random
 import qrcode as qr
 import db_tools
+from moviepy import VideoFileClip, AudioFileClip
 
 #Set up Flask
 app = Flask(__name__)
@@ -68,7 +69,18 @@ def upload_image():
             return 'No file selected'
         if not event_exists(event_code):
             return 'Event doesn\'t exist'
-        file.save(os.path.join(db_tools.get_path(event_code), secure_filename(file.filename)))
+        music_dir = db_tools.get_music_path(event_code)
+        output_path = os.path.join(db_tools.get_path(event_code), secure_filename(file.filename))
+        if music_dir:
+            temp_filename = 'temp_' + secure_filename(file.filename)
+            file.save(temp_filename)
+            clips = [f for f in os.listdir(music_dir) if os.path.isfile(os.path.join(music_dir, f))]
+            random_clip = random.choice(clips)
+            random_clip_path = os.path.join(music_dir, random_clip)
+            replace_video_audio(temp_filename, random_clip_path, output_path)
+            os.remove(temp_filename)
+            return 'OK (modified)'
+        file.save(output_path)
         return 'OK'
     return '''
     <!doctype html>
@@ -95,3 +107,16 @@ def download_video(subpath):
 
 def event_exists(event_code):
     return bool(db_tools.get_path(event_code))
+
+def replace_video_audio(video_file_path, new_audio_file_path, output_path):
+    video_clip = VideoFileClip(video_file_path)
+    audio_clip = AudioFileClip(new_audio_file_path)
+
+    clipped_audio = audio_clip.subclipped(0, video_clip.duration)
+
+    final_clip = video_clip.with_audio(clipped_audio)
+
+    final_clip.write_videofile(output_path)
+
+    video_clip.close()
+    audio_clip.close()

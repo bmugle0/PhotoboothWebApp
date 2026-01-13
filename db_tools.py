@@ -22,10 +22,10 @@ def init_db():
             db.commit()
     click.echo('Database Initialized')
 
-def create_event(name, code, media_path, starts_at, expires_at):
-    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path,starts_at,expires_at)
-VALUES(?,?,?,?,?)'''
-    values = name, code, media_path, starts_at, expires_at
+def create_event(name, code, media_path, music_path, starts_at, expires_at):
+    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path,music_path,starts_at,expires_at)
+VALUES(?,?,?,?,?,?)'''
+    values = name, code, media_path, music_path, starts_at, expires_at
     with get_db() as db:
         cursor = db.cursor()
         cursor.execute(insert_statement, values)
@@ -42,7 +42,9 @@ def create_event_command(name):
         media_path = f'static/videos/{random_code}'
         os.makedirs(media_path)
 
-        response = create_event(name, random_code, media_path, '2025-12-28', '2025-12-29')
+        ex_music_path = 'static/music/some_music'
+
+        response = create_event(name, random_code, media_path, ex_music_path, '2025-12-28', '2025-12-29')
         click.echo(response)
 
 def list_events():
@@ -79,6 +81,16 @@ def get_path(event_code):
         row = cur.fetchone()
     if row:
         return row['media_path']
+    return row
+
+#Ok, so the goal is to have a directory of clips that is randomly picked from and added to the uploaded videos
+def get_music_path(event_code):
+    db = get_db()
+    cur = db.cursor()
+    cur.execute('SELECT music_path FROM events WHERE event_code = ?', (event_code,))
+    row = cur.fetchone()
+    if row:
+        return row['music_path']
     return row
 
 def get_name(event_code):
