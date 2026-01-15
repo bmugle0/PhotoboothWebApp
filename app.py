@@ -33,7 +33,7 @@ def gallery(event_id):
         return render_template('event_not_found.html')
     media_path = db_tools.get_path(event_id)
 
-    videos = [f for f in os.listdir(media_path) if os.path.isfile(os.path.join(media_path, f))]
+    videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f))]
     video_paths = list(map(lambda file_name: '/' + media_path + '/' + file_name, videos))
 
     event_name = db_tools.get_name(event_id)
@@ -94,7 +94,8 @@ def upload_image():
 
 @app.route('/api/generate-qr/<path:subpath>')
 def generate_download_qr(subpath):
-    img = qr.make(url_for('download_video', subpath=secure_filename(subpath), _external=True))
+    img = qr.make(url_for('download_video', subpath=subpath, _external=True))
+    print(url_for('download_video', subpath=subpath, _external=True))
     file_object = io.BytesIO()
     img.save(file_object, 'PNG')
     file_object.seek(0)
@@ -103,7 +104,7 @@ def generate_download_qr(subpath):
 
 @app.route('/download/<path:subpath>')
 def download_video(subpath):
-    return send_file(secure_filename(subpath), as_attachment=True)
+    return send_file(subpath, as_attachment=True)
 
 def event_exists(event_code):
     return bool(db_tools.get_path(event_code))
