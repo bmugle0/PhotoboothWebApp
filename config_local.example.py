@@ -1,0 +1,1 @@
+BOOTH_API_SECRET = 'changeme'

@@ -1,13 +1,20 @@
-from flask import Flask, render_template, jsonify, request, url_for, Response, send_file, redirect
+from flask import Flask, render_template, jsonify, request, url_for, Response, send_file, redirect, abort
 from werkzeug.utils import secure_filename
 import os, io, random
 import qrcode as qr
 import db_tools
 from moviepy import VideoFileClip, AudioFileClip
 
+#Import local config settings and secrets
+try:
+    import config_local as cfg
+except ImportError:
+    pass
+
 #Set up Flask
 app = Flask(__name__)
 app.config['DATABASE'] = 'bsbgallery_dev.db'
+app.config['BOOTH_SECRET'] = cfg.BOOTH_API_SECRET
 
 #Database commands
 app.cli.add_command(db_tools.init_db)
@@ -17,6 +24,17 @@ app.cli.add_command(db_tools.list_events_command)
 app.cli.add_command(db_tools.delete_event)
 
 app.teardown_appcontext(db_tools.close_db)
+
+def token_required(f):
+    def decorated(*args, **kwargs):
+        auth = request.headers.get('Authorization')
+        scheme, token = auth.split(" ", 1)
+        if scheme != "Bearer":
+            abort(403)
+        if token != app.config['BOOTH_SECRET']:
+            abort(403)
+        return f(*args, **kwargs)
+    return decorated
 
 @app.route("/")
 def index():
@@ -55,6 +73,7 @@ def request_booking():
     return redirect(url_for('index'))
 
 @app.route('/api/upload', methods=['GET', 'POST'])
+@token_required
 def upload_image():
     if request.method == 'POST':
         if 'event_code' not in request.args:
