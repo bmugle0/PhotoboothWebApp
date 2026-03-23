@@ -1,6 +1,5 @@
 __pycache__/
 static/videos/
 static/music/
-static/js/
 *.db
 config_local.py
