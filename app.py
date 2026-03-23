@@ -51,12 +51,20 @@ def gallery(event_id):
         return render_template('event_not_found.html')
     media_path = db_tools.get_path(event_id)
 
-    videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f))]
-    video_paths = list(map(lambda file_name: '/' + media_path + '/' + file_name, videos))
+    videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f)) and not f.startswith("tmb_")]
+    print(videos)
+
+    video_paths = list(map(lambda file_name: f'/video/{event_id}/{file_name}', videos))
+    thumb_paths = list(map(lambda file_name: f'/video/{event_id}/tmb_{file_name}', videos))
+
+    paired = [
+        {"video": v, "thumb": t}
+        for v, t in zip(video_paths, thumb_paths)
+    ]
 
     event_name = db_tools.get_name(event_id)
 
-    return render_template('gallery.html', gallery=video_paths, event_name=event_name)
+    return render_template('gallery.html', gallery=paired, event_name=event_name)
 
 @app.route('/admin')
 def admin():
@@ -90,6 +98,7 @@ def upload_image():
             return 'Event doesn\'t exist'
         music_dir = db_tools.get_music_path(event_code)
         output_path = os.path.join(db_tools.get_path(event_code), secure_filename(file.filename))
+
         if music_dir:
             temp_filename = 'temp_' + secure_filename(file.filename)
             file.save(temp_filename)
@@ -98,8 +107,14 @@ def upload_image():
             random_clip_path = os.path.join(music_dir, random_clip)
             replace_video_audio(temp_filename, random_clip_path, output_path)
             os.remove(temp_filename)
+
+            make_thmb_clip(output_path)
+
             return 'OK (modified)'
         file.save(output_path)
+
+        make_thmb_clip(output_path)
+
         return 'OK'
     return '''
     <!doctype html>
@@ -121,9 +136,17 @@ def generate_download_qr(subpath):
 
     return Response(file_object, mimetype='image/png')
 
+# DONT FORGET: This is a HUGE vulnerability!
 @app.route('/download/<path:subpath>')
 def download_video(subpath):
     return send_file(subpath, as_attachment=True)
+
+@app.route('/video/<event_code>/<filename>')
+def serve_video(event_code, filename):
+    event_path = db_tools.get_path(event_code)
+    video_path = os.path.join(event_path, filename)
+    print(video_path)
+    return send_file(video_path)
 
 def event_exists(event_code):
     return bool(db_tools.get_path(event_code))
@@ -140,3 +163,22 @@ def replace_video_audio(video_file_path, new_audio_file_path, output_path):
 
     video_clip.close()
     audio_clip.close()
+
+def make_thmb_clip(video_file_path):
+    video_clip = VideoFileClip(video_file_path)
+
+    clipped_video = video_clip.subclipped(0, 3)
+
+    directory, filename = os.path.split(video_file_path)
+    new_path = os.path.join(directory, f'tmb_{filename}')
+
+    clipped_video.write_videofile(
+        new_path,
+        codec="libx264",
+        audio=False,
+        bitrate="800k",
+        fps=24,
+        preset="medium"
+        )
+
+    video_clip.close()

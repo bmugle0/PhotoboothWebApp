@@ -77,9 +77,14 @@
         <div class="container">
             {% for video in gallery %}
             <div>
-                <video muted width="250" class="gallery_item">
-                    <source src="{{video}}" type="video/mp4" />
-                </video>
+                <video 
+                    muted
+                    loop 
+                    width="250" 
+                    class="gallery_item"
+                    src="{{video.thumb}}"
+                    data-src="{{video.video}}"
+                ></video>
             </div>
             {% endfor %}
         </div>

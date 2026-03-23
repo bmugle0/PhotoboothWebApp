@@ -17,11 +17,11 @@ videos.forEach(video => {
         download_button = document.getElementById('downloadvideo');
         qr_code = document.getElementById("qrcode");
 
-        video_path = video.currentSrc;
+        video_path = video.dataset.src;
         popup_video.src = video_path;
         download_button.href = video_path;
 
-        urlObj = new URL(video_path)
+        urlObj = new URL(video_path, window.location.origin)
         path = urlObj.pathname
         qr_code.src = "/api/generate-qr" + path
 
