@@ -1,4 +1,8 @@
 const videos = document.querySelectorAll('.gallery_item');
+const popup = document.getElementById('sharingbackdrop');
+const popup_video = document.getElementById('sharingvideo');
+const download_button = document.getElementById('downloadvideo');
+const qr_code = document.getElementById("qrcode");
 
 videos.forEach(video => {
 
@@ -12,10 +16,6 @@ videos.forEach(video => {
     });
 
     video.addEventListener('click', () => {
-        popup = document.getElementById('sharingbackdrop');
-        popup_video = document.getElementById('sharingvideo');
-        download_button = document.getElementById('downloadvideo');
-        qr_code = document.getElementById("qrcode");
 
         video_path = video.dataset.src;
         popup_video.src = video_path;
@@ -27,4 +27,11 @@ videos.forEach(video => {
 
         popup.showPopover();
     });
+});
+
+popup.addEventListener('beforetoggle', (event) => {
+    if (event.newState === "closed") {
+        popup_video.pause()
+        popup_video.currentTime = 0;
+    }
 });
