@@ -1,9 +1,10 @@
 from flask import Flask, render_template, jsonify, request, url_for, Response, send_file, redirect, abort
 from werkzeug.utils import secure_filename
-import os, io, random
+import os, io, random, json
 import qrcode as qr
 import db_tools
 from moviepy import VideoFileClip, AudioFileClip
+from queue import Queue, Empty
 
 #Import local config settings and secrets
 try:
@@ -24,6 +25,8 @@ app.cli.add_command(db_tools.list_events_command)
 app.cli.add_command(db_tools.delete_event)
 
 app.teardown_appcontext(db_tools.close_db)
+
+event_clients = {}
 
 def token_required(f):
     def decorated(*args, **kwargs):
@@ -52,7 +55,6 @@ def gallery(event_id):
     media_path = db_tools.get_path(event_id)
 
     videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f)) and not f.startswith("tmb_")]
-    print(videos)
 
     video_paths = list(map(lambda file_name: f'/video/{event_id}/{file_name}', videos))
     thumb_paths = list(map(lambda file_name: f'/video/{event_id}/tmb_{file_name}', videos))
@@ -64,7 +66,7 @@ def gallery(event_id):
 
     event_name = db_tools.get_name(event_id)
 
-    return render_template('gallery.html', gallery=paired, event_name=event_name)
+    return render_template('gallery.html', gallery=paired, event_name=event_name, event_code=event_id)
 
 @app.route('/admin')
 def admin():
@@ -110,10 +112,16 @@ def upload_image():
 
             make_thmb_clip(output_path)
 
+            #Send update event to stream
+            queue_video_to_stream(event_code, secure_filename(file.filename))
+
             return 'OK (modified)'
         file.save(output_path)
 
         make_thmb_clip(output_path)
+
+        #Send update event to stream
+        queue_video_to_stream(event_code, secure_filename(file.filename))
 
         return 'OK'
     return '''
@@ -125,6 +133,15 @@ def upload_image():
       <input type=submit value=Upload>
     </form>
     '''
+
+def queue_video_to_stream(event_code, filename):
+    event = {
+        "video": url_for("serve_video", event_code=event_code, filename=filename),
+        "thumbnail": url_for("serve_video", event_code=event_code, filename='tmb_' + filename)
+    }
+
+    for client in event_clients.get(event_code, []):
+        client.put(event)
 
 @app.route('/api/generate-qr/<path:subpath>')
 def generate_download_qr(subpath):
@@ -145,8 +162,42 @@ def download_video(subpath):
 def serve_video(event_code, filename):
     event_path = db_tools.get_path(event_code)
     video_path = os.path.join(event_path, filename)
-    print(video_path)
     return send_file(video_path)
+
+def event_stream(q, event_code):
+    
+    yield "event: connected\ndata: {}\n\n"
+
+    try:
+        while True:
+            try:
+                event = q.get(timeout=10)
+                yield f'event: new_video\ndata: {json.dumps(event)}\n\n'
+            except Empty:
+                yield "event: ping\ndata: {}\n\n"
+    finally:
+        event_clients[event_code].remove(q)
+
+@app.route('/stream')
+def stream():
+    event_code = request.args.get("event_code")
+
+    q = Queue()
+
+    if event_code not in event_clients:
+        event_clients[event_code] = []
+
+    event_clients[event_code].append(q)
+
+    return Response(
+        event_stream(q, event_code),
+        mimetype="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive"
+        }
+    )
+
 
 def event_exists(event_code):
     return bool(db_tools.get_path(event_code))
