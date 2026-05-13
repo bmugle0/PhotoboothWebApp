@@ -5,17 +5,16 @@ import qrcode as qr
 import db_tools
 from moviepy import VideoFileClip, AudioFileClip
 from queue import Queue, Empty
+from dotenv import load_dotenv, find_dotenv
 
-#Import local config settings and secrets
-try:
-    import config_local as cfg
-except ImportError:
-    pass
+#Load the .env variables
+load_dotenv('config_local.env')
 
 #Set up Flask
 app = Flask(__name__)
 app.config['DATABASE'] = 'bsbgallery_dev.db'
-app.config['BOOTH_SECRET'] = cfg.BOOTH_API_SECRET
+app.config['BOOTH_SECRET'] = os.environ.get('BOOTH_API_SECRET')
+app.config['ROOT_MEDIA_PATH'] = os.environ.get('ROOT_MEDIA_PATH')
 
 #Database commands
 app.cli.add_command(db_tools.init_db)

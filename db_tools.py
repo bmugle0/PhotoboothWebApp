@@ -2,11 +2,6 @@ import click, string, random, os
 import sqlite3 as sql
 from flask import current_app, g
 
-try:
-    import config_local as cfg
-except ImportError:
-    pass
-
 def get_db():
     if "db" not in g:
         g.db = sql.connect(current_app.config['DATABASE'])
@@ -44,7 +39,7 @@ def create_event_command(name):
         characters = string.ascii_uppercase + string.digits
         random_code = ''.join(random.choice(characters) for _ in range(8))
 
-        media_path = os.path.join(cfg.ROOT_MEDIA_PATH, random_code)
+        media_path = os.path.join(current_app.config['ROOT_MEDIA_PATH'], random_code)
         os.makedirs(media_path)
 
         ex_music_path = 'static/music/some_music'
