@@ -140,7 +140,7 @@ def get_db():
         g.db.row_factory = sql.Row
     return g.db
 
-def close_db(error):
+def close_db(error=None):
     db = g.pop('db', None)
     if db is not None:
         db.close()
