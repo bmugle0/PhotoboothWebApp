@@ -27,8 +27,10 @@ app.cli.add_command(db_tools.delete_event_command)
 
 app.teardown_appcontext(db_tools.close_db)
 
+#This is to store whether there is a client accessing a specific gallery
 event_clients = {}
 
+#For API requests from booths
 def token_required(f):
     def decorated(*args, **kwargs):
         auth = request.headers.get('Authorization')
@@ -43,6 +45,7 @@ def token_required(f):
     
     return decorated
 
+#For webpage authentication, like for the admin dashboard
 def auth_required(f):
     def decorated(*args, **kwargs):
         auth = request.authorization

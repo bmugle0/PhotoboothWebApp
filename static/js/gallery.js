@@ -5,7 +5,7 @@ const download_button = document.getElementById('downloadvideo');
 const qr_code = document.getElementById("qrcode");
 const gallery = document.querySelector('.container');
 
-const evtSource = new EventSource(`/stream?event_code=${EVENT_ID}`);
+const evtSource = new EventSource(`/stream?event_code=${EVENT_CODE}`);
 
 evtSource.addEventListener("new_video", (e) => {
     const data = JSON.parse(e.data);
