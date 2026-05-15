@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Edit - {{ event.name }}</title>
+</head>
+<body>
+    <h1>Edit Event: {{ event.name }}</h1><hr>
+
+    <form method="POST">
+
+        <label for="name">Name:</label><br>
+        <input
+            type="text"
+            name="name"
+            value="{{ event.name }}"
+            required
+        ><br>
+
+       <label for="event_code">Event Code:</label><br>
+        <input
+            type="text"
+            name="event_code"
+            value="{{ event.code }}"
+            required
+        ><br>
+
+       <label for="start_date">Start Date:</label><br>
+        <input
+            type="text"
+            name="start_date"
+            value="{{ event.starts_at }}"
+            required
+        ><br>
+
+       <label for="end_date">End Date:</label><br>
+        <input
+            type="text"
+            name="end_date"
+            value="{{ event.expires_at }}"
+            required
+        ><br>
+
+       <label for="media_path">Media Path:</label><br>
+        <input
+            type="text"
+            name="media_path"
+            value="{{ event.media_path }}"
+            required
+        ><br>
+
+       <label for="music_path">Music Path:</label><br>
+        <input
+            type="text"
+            name="music_path"
+            value="{{ event.music_path or '' }}"
+        ><br>
+
+        <button type="submit">Save</button>
+    </form>
+</body>
+</html>

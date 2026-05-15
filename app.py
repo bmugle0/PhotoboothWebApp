@@ -3,6 +3,7 @@ from werkzeug.utils import secure_filename
 import os, io, random, json
 import qrcode as qr
 import db_tools
+from db_tools import Event
 from moviepy import VideoFileClip, AudioFileClip
 from queue import Queue, Empty
 from dotenv import load_dotenv, find_dotenv
@@ -91,23 +92,61 @@ def gallery(event_id):
 @app.route('/admin')
 @auth_required
 def admin():
-    events = db_tools.list_events()
+    events = Event.all()
     return render_template('event_management.html', events=events)
 
 @app.route('/admin/create_event', methods=['POST'])
 @auth_required
 def create_event():
-    new_event = db_tools.Event(request.form['name'], request.form['start_date'])
-    db_tools.create_event(new_event)
+    new_event = Event.new_event(request.form['name'], request.form['start_date'])
+    new_event.save()
 
     return redirect('/admin')
 
 @app.route('/admin/<event_id>/delete')
 @auth_required
 def delete_event(event_id):
-    db_tools.delete_event(event_id)
+    event = Event.get(event_id).delete()
 
     return redirect('/admin')
+
+@app.route('/admin/<event_id>/edit', methods=['GET', 'POST'])
+@auth_required
+def edit_event(event_id):
+
+    if request.method == "POST":
+
+        event = Event.get(event_id)
+
+        name = request.form['name']
+        code = request.form['event_code']
+        starts_at = request.form['start_date']
+        expires_at = request.form['end_date']
+        media_path = request.form['media_path']
+        music_path = request.form['music_path']
+
+        if name:
+            event.name = name
+        if code:
+            event.code = code
+        if starts_at:
+            event.starts_at = starts_at
+        if expires_at:
+            event.expires_at = expires_at
+        if media_path:
+            event.media_path = media_path
+        event.music_path = music_path or None
+
+        event.save()
+
+        return redirect('/admin')
+    
+    event = Event.get(event_id)
+
+    return render_template(
+        "edit_event.html",
+        event=event
+    )
 
 @app.route('/request', methods=['GET', 'POST'])
 def request_booking():

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Event Management</title>
+    <title>Admin Dashboard</title>
 </head>
 <body>
     <h1>Events</h1>
@@ -21,30 +21,30 @@
             padding:16px;
             margin-bottom:12px;
         ">
-            <h3>{{ event['event_name'] }}</h3>
+            <h3>{{ event.name }}</h3>
             <p>
-                <b>ID:</b> {{ event['id'] }}
+                <b>ID:</b> {{ event.id }}
             </p>
             <p>
-                <b>Code:</b> {{ event['event_code'] }}
+                <b>Code:</b> {{ event.code }}
             </p>
             <p>
-                <b>Media Path:</b> {{ event['media_path'] }}
+                <b>Media Path:</b> {{ event.media_path }}
             </p>
             <p>
-                <b>Start Date:</b> {{ event['starts_at'] }}
+                <b>Start Date:</b> {{ event.starts_at }}
             </p>
             <p>
-                <b>End Date:</b> {{ event['expires_at'] }}
+                <b>End Date:</b> {{ event.expires_at }}
             </p>
 
             <button>
-                <a href="/admin/{{ event['event_code'] }}/edit">
+                <a href="/admin/{{ event.id }}/edit">
                     Edit
                 </a>
             </button>
             <button>
-                <a href="/admin/{{ event['id'] }}/delete"
+                <a href="/admin/{{ event.id }}/delete"
                     onclick="return confirm('Delete this event?')"
                 >
                     Delete
