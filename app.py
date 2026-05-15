@@ -231,15 +231,19 @@ def generate_download_qr(subpath):
 
     return Response(file_object, mimetype='image/png')
 
-# DONT FORGET: This is a HUGE vulnerability!
-@app.route('/download/<path:subpath>')
-def download_video(subpath):
-    return send_file(subpath, as_attachment=True)
+#These two routes are super similar. Maybe I can combine them
+@app.route('/download/<event_code>/<filename>')
+def download_video(event_code, filename):
+    secured_filename = secure_filename(filename)
+    event_path = Event.from_code(event_code).media_path
+    video_path = os.path.join(event_path, secured_filename)
+    return send_file(video_path, as_attachment=True)
 
 @app.route('/video/<event_code>/<filename>')
 def serve_video(event_code, filename):
+    secured_filename = secure_filename(filename)
     event_path = Event.from_code(event_code).media_path
-    video_path = os.path.join(event_path, filename)
+    video_path = os.path.join(event_path, secured_filename)
     return send_file(video_path)
 
 def event_stream(q, event_code):
