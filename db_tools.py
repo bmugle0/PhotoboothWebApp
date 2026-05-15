@@ -13,6 +13,15 @@ class Event:
         self.media_path = media_path
         self.music_path = music_path
 
+    def __str__(self):
+
+        lines = []
+
+        for key, value in self.__dict__.items():
+            lines.append(f'{key}: {value}')
+
+        return "\n".join(lines)
+
     @classmethod
     def new_event(cls, name, starts_at, music_path=None):
         random_code = generate_event_code()
@@ -86,6 +95,26 @@ class Event:
         )
     
     @classmethod
+    def from_code(cls, event_code):
+        with get_db() as db:
+            cursor = db.cursor()
+            cursor.execute('SELECT * FROM events WHERE event_code = ?', (event_code,))
+            row = cursor.fetchone()
+
+        if row is None:
+            return None
+
+        return cls(
+            id=row['id'],
+            name=row['event_name'],
+            code=row['event_code'],
+            starts_at=row['starts_at'],
+            expires_at=row['expires_at'],
+            media_path=row['media_path'],
+            music_path=row['music_path']
+        )
+    
+    @classmethod
     def all(cls):
         with get_db() as db:
             cursor = db.cursor()
@@ -125,17 +154,6 @@ def init_db():
             db.commit()
     click.echo('Database Initialized')
 
-def create_event(event):
-    insert_statement = ''' INSERT INTO events(event_name,event_code,media_path,music_path,starts_at,expires_at)
-VALUES(?,?,?,?,?,?)'''
-    values = event.name, event.code, event.media_path, event.music_path, event.starts_at, event.expires_at
-    with get_db() as db:
-        cursor = db.cursor()
-        cursor.execute(insert_statement, values)
-        db.commit()
-        last_row = cursor.lastrowid
-    return last_row
-
 def generate_event_code():
     characters = string.ascii_uppercase + string.digits
     random_code = ''.join(random.choice(characters) for _ in range(8))
@@ -144,81 +162,29 @@ def generate_event_code():
 
 @click.command('create-event')
 @click.argument('name')
-def create_event_command(name):
-        ex_music_path = 'static/music/some_music'
-
-        new_event = Event(name, '2026-5-14', ex_music_path)
-
-        response = create_event(new_event)
-        click.echo(response)
-
-def list_events():
-    with get_db() as db:
-        cursor = db.cursor()
-        cursor.execute('SELECT * FROM events')
-        rows = cursor.fetchall()
-    return rows
+@click.argument('starts_at')
+def create_event_command(name, starts_at):
+        event = Event.new_event(name, starts_at)
+        event.save()
+        click.echo(event.id)
 
 @click.command('get-event')
 @click.argument('id')
-def get_event(id):
-    with get_db() as db:
-        cur = db.cursor()
-        cur.execute('SELECT * FROM events WHERE id = ?', (id))
-        row = cur.fetchone()
-        columns = row.keys()
-        for key, value in zip(columns, row):
-            click.echo(f'{key}: {value}, ', nl=False)
+def get_event_command(id):
+        event = Event.get(id)
+        click.echo(event)
         click.echo()
 
 @click.command('list-events')
 def list_events_command():
-    for row in list_events():
-        columns = row.keys()
-        for key, value in zip(columns, row):
-            click.echo(f'{key}: {value}, ', nl=False)
-        click.echo()
-
-def get_path(event_code):
-    with get_db() as db:
-        cur = db.cursor()
-        cur.execute('SELECT media_path FROM events WHERE event_code = ?', (event_code,))
-        row = cur.fetchone()
-    if row:
-        return row['media_path']
-    return row
-
-#Ok, so the goal is to have a directory of clips that is randomly picked from and added to the uploaded videos
-def get_music_path(event_code):
-    db = get_db()
-    cur = db.cursor()
-    cur.execute('SELECT music_path FROM events WHERE event_code = ?', (event_code,))
-    row = cur.fetchone()
-    if row:
-        return row['music_path']
-    return row
-
-def get_name(event_code):
-    db = get_db()
-    cur = db.cursor()
-    cur.execute('SELECT event_name FROM events WHERE event_code = ?', (event_code,))
-    row = cur.fetchone()
-    if row:
-        return row['event_name']
-    return row
-
-def delete_event(id):
-    #Don't Forget to add: delete the event media directory as well
-    delete_statement = 'DELETE FROM events WHERE id = ?'
-    db = get_db()
-    cur = db.cursor()
-    cur.execute(delete_statement, (id,))
-    db.commit()
+    for event in Event.all():
+        click.echo(event)
+    click.echo()
 
 @click.command('delete-event')
 @click.argument('id')
 def delete_event_command(id):
-    delete_event(id)
+    Event.get(id).delete()
     click.echo('Ok')
 
 def create_booking_request(date, start_time, end_time, location, name, email, phone_number, event_type):

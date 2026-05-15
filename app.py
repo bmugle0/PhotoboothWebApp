@@ -21,7 +21,7 @@ app.config['ADMIN_PASSWORD'] = os.environ.get('ADMIN_PASSWORD')
 #Database commands
 app.cli.add_command(db_tools.init_db)
 app.cli.add_command(db_tools.create_event_command)
-app.cli.add_command(db_tools.get_event)
+app.cli.add_command(db_tools.get_event_command)
 app.cli.add_command(db_tools.list_events_command)
 app.cli.add_command(db_tools.delete_event_command)
 
@@ -68,26 +68,26 @@ def index():
 def gallery_redirect():
     return render_template('gallery_redirect.html')
 
-@app.route('/gallery/<event_id>')
-def gallery(event_id):
-    if not event_exists(event_id):
+@app.route('/gallery/<event_code>')
+def gallery(event_code):
+    if not event_exists(event_code):
         #Return an event doesn't exist page
         return render_template('event_not_found.html')
-    media_path = db_tools.get_path(event_id)
+    media_path = Event.from_code(event_code).media_path
 
     videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f)) and not f.startswith("tmb_")]
 
-    video_paths = list(map(lambda file_name: f'/video/{event_id}/{file_name}', videos))
-    thumb_paths = list(map(lambda file_name: f'/video/{event_id}/tmb_{file_name}', videos))
+    video_paths = list(map(lambda file_name: f'/video/{event_code}/{file_name}', videos))
+    thumb_paths = list(map(lambda file_name: f'/video/{event_code}/tmb_{file_name}', videos))
 
     paired = [
         {"video": v, "thumb": t}
         for v, t in zip(video_paths, thumb_paths)
     ]
 
-    event_name = db_tools.get_name(event_id)
+    event_name = Event.from_code(event_code).name
 
-    return render_template('gallery.html', gallery=paired, event_name=event_name, event_code=event_id)
+    return render_template('gallery.html', gallery=paired, event_name=event_name, event_code=event_code)
 
 @app.route('/admin')
 @auth_required
@@ -173,8 +173,8 @@ def upload_image():
             return 'No file selected'
         if not event_exists(event_code):
             return 'Event doesn\'t exist'
-        music_dir = db_tools.get_music_path(event_code)
-        output_path = os.path.join(db_tools.get_path(event_code), secure_filename(file.filename))
+        music_dir = Event.from_code(event_code).music_path
+        output_path = os.path.join(Event.from_code(event_code).media_path, secure_filename(file.filename))
 
         if music_dir:
             temp_filename = 'temp_' + secure_filename(file.filename)
@@ -235,7 +235,7 @@ def download_video(subpath):
 
 @app.route('/video/<event_code>/<filename>')
 def serve_video(event_code, filename):
-    event_path = db_tools.get_path(event_code)
+    event_path = Event.from_code(event_code).media_path
     video_path = os.path.join(event_path, filename)
     return send_file(video_path)
 
@@ -275,7 +275,7 @@ def stream():
 
 
 def event_exists(event_code):
-    return bool(db_tools.get_path(event_code))
+    return bool(Event.from_code(event_code))
 
 def replace_video_audio(video_file_path, new_audio_file_path, output_path):
     video_clip = VideoFileClip(video_file_path)
