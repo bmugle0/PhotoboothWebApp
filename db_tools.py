@@ -1,6 +1,21 @@
 import click, string, random, os
 import sqlite3 as sql
 from flask import current_app, g
+from datetime import datetime, timedelta
+
+class Event:
+    def __init__(self, name, starts_at, music_path=None):
+        random_code = generate_event_code()
+
+        self.name = name
+        self.starts_at = starts_at
+        self.code = random_code
+        self.media_path = os.path.join(current_app.config['ROOT_MEDIA_PATH'], random_code)
+        self.music_path = music_path
+
+        date_obj = datetime.strptime(starts_at, "%Y-%m-%d")
+        new_date = date_obj + timedelta(days=30)
+        self.expires_at = new_date.strftime("%Y-%m-%d")
 
 def get_db():
     if "db" not in g:
@@ -22,10 +37,10 @@ def init_db():
             db.commit()
     click.echo('Database Initialized')
 
-def create_event(name, code, media_path, music_path, starts_at, expires_at):
+def create_event(event):
     insert_statement = ''' INSERT INTO events(event_name,event_code,media_path,music_path,starts_at,expires_at)
 VALUES(?,?,?,?,?,?)'''
-    values = name, code, media_path, music_path, starts_at, expires_at
+    values = event.name, event.code, event.media_path, event.music_path, event.starts_at, event.expires_at
     with get_db() as db:
         cursor = db.cursor()
         cursor.execute(insert_statement, values)
@@ -33,18 +48,20 @@ VALUES(?,?,?,?,?,?)'''
         last_row = cursor.lastrowid
     return last_row
 
+def generate_event_code():
+    characters = string.ascii_uppercase + string.digits
+    random_code = ''.join(random.choice(characters) for _ in range(8))
+
+    return random_code
+
 @click.command('create-event')
 @click.argument('name')
 def create_event_command(name):
-        characters = string.ascii_uppercase + string.digits
-        random_code = ''.join(random.choice(characters) for _ in range(8))
-
-        media_path = os.path.join(current_app.config['ROOT_MEDIA_PATH'], random_code)
-        os.makedirs(media_path)
-
         ex_music_path = 'static/music/some_music'
 
-        response = create_event(name, random_code, media_path, ex_music_path, '2025-12-28', '2025-12-29')
+        new_event = Event(name, '2026-5-14', ex_music_path)
+
+        response = create_event(new_event)
         click.echo(response)
 
 def list_events():
@@ -102,8 +119,6 @@ def get_name(event_code):
         return row['event_name']
     return row
 
-@click.command('delete-event')
-@click.argument('id')
 def delete_event(id):
     #Don't Forget to add: delete the event media directory as well
     delete_statement = 'DELETE FROM events WHERE id = ?'
@@ -111,6 +126,11 @@ def delete_event(id):
     cur = db.cursor()
     cur.execute(delete_statement, (id,))
     db.commit()
+
+@click.command('delete-event')
+@click.argument('id')
+def delete_event_command(id):
+    delete_event(id)
     click.echo('Ok')
 
 def create_booking_request(date, start_time, end_time, location, name, email, phone_number, event_type):

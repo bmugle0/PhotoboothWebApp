@@ -6,15 +6,51 @@
 <body>
     <h1>Events</h1>
     <hr>
-    <ul>
+    <form method="POST" action="/admin/create_event">
+        <label for="name">Name:</label><br>
+        <input type="text" id="name" name="name" required><br>
+        <label for="start_date">Start Date:</label><br>
+        <input type="date" id="start_date" name="start_date" required><br><br>
+        <input type="submit" value="Create Event">
+    </form>
+
+    <hr>
         {% for event in events %}
-        <li>
-            id: {{event['id']}}<br>
-            name: {{event['event_name']}}<br>
-            code: {{event['event_code']}}<br>
-            path: {{event['media_path']}}
-        </li>
+        <div style="
+            border:1px solid black;
+            padding:16px;
+            margin-bottom:12px;
+        ">
+            <h3>{{ event['event_name'] }}</h3>
+            <p>
+                <b>ID:</b> {{ event['id'] }}
+            </p>
+            <p>
+                <b>Code:</b> {{ event['event_code'] }}
+            </p>
+            <p>
+                <b>Media Path:</b> {{ event['media_path'] }}
+            </p>
+            <p>
+                <b>Start Date:</b> {{ event['starts_at'] }}
+            </p>
+            <p>
+                <b>End Date:</b> {{ event['expires_at'] }}
+            </p>
+
+            <button>
+                <a href="/admin/{{ event['event_code'] }}/edit">
+                    Edit
+                </a>
+            </button>
+            <button>
+                <a href="/admin/{{ event['id'] }}/delete"
+                    onclick="return confirm('Delete this event?')"
+                >
+                    Delete
+                </a>
+            </button>
+        </div>
         {% endfor %}
-    </ul>
 </body>
 </html>

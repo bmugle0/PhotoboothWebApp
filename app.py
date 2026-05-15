@@ -15,13 +15,14 @@ app = Flask(__name__)
 app.config['DATABASE'] = 'bsbgallery_dev.db'
 app.config['BOOTH_SECRET'] = os.environ.get('BOOTH_API_SECRET')
 app.config['ROOT_MEDIA_PATH'] = os.environ.get('ROOT_MEDIA_PATH')
+app.config['ADMIN_PASSWORD'] = os.environ.get('ADMIN_PASSWORD')
 
 #Database commands
 app.cli.add_command(db_tools.init_db)
 app.cli.add_command(db_tools.create_event_command)
 app.cli.add_command(db_tools.get_event)
 app.cli.add_command(db_tools.list_events_command)
-app.cli.add_command(db_tools.delete_event)
+app.cli.add_command(db_tools.delete_event_command)
 
 app.teardown_appcontext(db_tools.close_db)
 
@@ -36,6 +37,26 @@ def token_required(f):
         if token != app.config['BOOTH_SECRET']:
             abort(403)
         return f(*args, **kwargs)
+    
+    decorated.__name__ = f.__name__
+    
+    return decorated
+
+def auth_required(f):
+    def decorated(*args, **kwargs):
+        auth = request.authorization
+
+        if not auth or not auth.password == app.config['ADMIN_PASSWORD']:
+            return Response(
+                'Authentication required',
+                401,
+                {'WWW-Authenticate': 'Basic realm="Admin"'}
+            )
+        
+        return f(*args, **kwargs)
+    
+    decorated.__name__ = f.__name__
+
     return decorated
 
 @app.route("/")
@@ -68,9 +89,25 @@ def gallery(event_id):
     return render_template('gallery.html', gallery=paired, event_name=event_name, event_code=event_id)
 
 @app.route('/admin')
+@auth_required
 def admin():
-    events = db_tools.get_events()
+    events = db_tools.list_events()
     return render_template('event_management.html', events=events)
+
+@app.route('/admin/create_event', methods=['POST'])
+@auth_required
+def create_event():
+    new_event = db_tools.Event(request.form['name'], request.form['start_date'])
+    db_tools.create_event(new_event)
+
+    return redirect('/admin')
+
+@app.route('/admin/<event_id>/delete')
+@auth_required
+def delete_event(event_id):
+    db_tools.delete_event(event_id)
+
+    return redirect('/admin')
 
 @app.route('/request', methods=['GET', 'POST'])
 def request_booking():
