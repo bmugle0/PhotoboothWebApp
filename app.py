@@ -221,12 +221,11 @@ def queue_video_to_stream(event_code, filename):
     for client in event_clients.get(event_code, []):
         client.put(event)
 
-#THIS IS THE AREA WHERE THE QR CODES ARE BROKEN
-#url_for should not be passing a subpath to download_video anymore
-@app.route('/api/generate-qr/<path:subpath>')
-def generate_download_qr(subpath):
-    img = qr.make(url_for('download_video', subpath=subpath, _external=True))
-    print(url_for('download_video', subpath=subpath, _external=True))
+@app.route('/api/generate-qr/video/<event_code>/<filename>')
+def generate_download_qr(event_code, filename):
+    qr_url = url_for('download_video', event_code=event_code, filename=filename, _external=True)
+    img = qr.make(qr_url)
+    print("QR URL: " + qr_url)
     file_object = io.BytesIO()
     img.save(file_object, 'PNG')
     file_object.seek(0)
