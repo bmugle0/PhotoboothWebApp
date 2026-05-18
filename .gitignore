@@ -3,3 +3,4 @@ static/videos/
 static/music/
 *.db
 *.env
+.vscode/
