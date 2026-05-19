@@ -13,7 +13,7 @@ load_dotenv('config_local.env')
 
 #Set up Flask
 app = Flask(__name__)
-app.config['DATABASE'] = 'bsbgallery_dev.db'
+app.config['DATABASE'] = os.getenv('EVENT_DB', default=None)
 app.config['BOOTH_SECRET'] = os.environ.get('BOOTH_API_SECRET')
 app.config['ROOT_MEDIA_PATH'] = os.environ.get('ROOT_MEDIA_PATH')
 app.config['ADMIN_PASSWORD'] = os.environ.get('ADMIN_PASSWORD')

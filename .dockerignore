@@ -23,7 +23,8 @@
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
-**/videos/
 **/music/
+data/*
+uploads/*
 LICENSE
 README.md

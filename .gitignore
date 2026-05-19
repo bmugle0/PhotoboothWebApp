@@ -1,6 +1,7 @@
 __pycache__/
-static/videos/
 static/music/
 *.db
 *.env
 .vscode/
+uploads/
+data/
