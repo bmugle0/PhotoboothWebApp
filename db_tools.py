@@ -2,6 +2,7 @@ import click, string, random, os
 import sqlite3 as sql
 from flask import current_app, g
 from datetime import datetime, timedelta
+from shutil import rmtree
 
 class Event:
     def __init__(self, id, name, code, starts_at, expires_at, media_path, music_path):
@@ -27,6 +28,7 @@ class Event:
         random_code = generate_event_code()
 
         media_path = os.path.join(current_app.config['ROOT_MEDIA_PATH'], random_code)
+        os.mkdir(media_path)
 
         date_obj = datetime.strptime(starts_at, "%Y-%m-%d")
         new_date = date_obj + timedelta(days=30)
@@ -68,6 +70,11 @@ class Event:
 
     def delete(self):
         #Don't Forget to add: delete the event media directory as well
+        try:
+            rmtree(self.media_path)
+        except OSError as e:
+            print(f"Error: {self.media_path} : {e.strerror}")
+
         delete_statement = 'DELETE FROM events WHERE id = ?'
         db = get_db()
         cur = db.cursor()
