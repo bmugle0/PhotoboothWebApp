@@ -221,7 +221,7 @@ def queue_video_to_stream(event_code, filename):
     for client in event_clients.get(event_code, []):
         client.put(event)
 
-@app.route('/api/qr/video/<event_code>/<filename>')
+@app.route('/qr/video/<event_code>/<filename>')
 def serve_download_qr(event_code, filename):
     qr_filename = f'qr_{secure_filename(filename)}'
     event_path = Event.from_code(event_code).media_path

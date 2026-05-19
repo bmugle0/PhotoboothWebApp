@@ -35,7 +35,7 @@ videos.forEach(video => {
 
         urlObj = new URL(video_path, window.location.origin)
         path = urlObj.pathname
-        qr_code.src = "/api/qr" + path
+        qr_code.src = "/qr" + path
 
         popup.showPopover();
     });
@@ -87,7 +87,7 @@ function attachTileHandlers(tile) {
 
         urlObj = new URL(video_path, window.location.origin)
         path = urlObj.pathname
-        qr_code.src = "/api/qr" + path
+        qr_code.src = "/qr" + path
 
         popup.showPopover();
     });
