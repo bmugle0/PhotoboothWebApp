@@ -9,7 +9,7 @@ from queue import Queue, Empty
 from dotenv import load_dotenv, find_dotenv
 
 #Load the .env variables
-load_dotenv('config_local.env')
+#load_dotenv('config_local.env')
 
 #Set up Flask
 app = Flask(__name__)
@@ -78,7 +78,7 @@ def gallery(event_code):
         return render_template('event_not_found.html')
     media_path = Event.from_code(event_code).media_path
 
-    videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f)) and not f.startswith("tmb_")]
+    videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f)) and not (f.startswith("tmb_") or f.startswith('qr_'))]
 
     video_paths = list(map(lambda file_name: f'/video/{event_code}/{file_name}', videos))
     thumb_paths = list(map(lambda file_name: f'/video/{event_code}/tmb_{file_name}', videos))
@@ -221,16 +221,32 @@ def queue_video_to_stream(event_code, filename):
     for client in event_clients.get(event_code, []):
         client.put(event)
 
-@app.route('/api/generate-qr/video/<event_code>/<filename>')
-def generate_download_qr(event_code, filename):
-    qr_url = url_for('download_video', event_code=event_code, filename=filename, _external=True)
-    img = qr.make(qr_url)
-    print("QR URL: " + qr_url)
-    file_object = io.BytesIO()
-    img.save(file_object, 'PNG')
-    file_object.seek(0)
+@app.route('/api/qr/video/<event_code>/<filename>')
+def serve_download_qr(event_code, filename):
+    qr_filename = f'qr_{secure_filename(filename)}'
+    event_path = Event.from_code(event_code).media_path
+    qr_path = os.path.join(event_path, qr_filename)
 
-    return Response(file_object, mimetype='image/png')
+    #if QR codes haven't been generated yet, generate them now
+    if not os.path.isfile(qr_path):
+        generate_download_qr(event_code, filename)
+        print(f'QR code generated for {filename}')
+
+    return send_file(qr_path)
+
+def generate_download_qr(event_code, filename):
+    qr_url = url_for(
+        'download_video',
+        event_code=event_code,
+        filename=secure_filename(filename),
+        _external=True
+        )
+    img = qr.make(qr_url)
+    output_filename = f'qr_{filename}'
+    output_path = os.path.join(Event.from_code(event_code).media_path, output_filename)
+    img.save(output_path, 'PNG')
+
+    return output_path
 
 #These two routes are super similar. Maybe I can combine them
 @app.route('/download/<event_code>/<filename>')
@@ -245,7 +261,7 @@ def serve_video(event_code, filename):
     secured_filename = secure_filename(filename)
     event_path = Event.from_code(event_code).media_path
     video_path = os.path.join(event_path, secured_filename)
-    return send_file(video_path)
+    return send_file(video_path, conditional=True)
 
 def event_stream(q, event_code):
     
