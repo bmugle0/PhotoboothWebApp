@@ -4,8 +4,12 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+    container_name: photobooth-app
     ports:
       - 5000:5000
     env_file:
       - config_local.env
+    volumes:
+      - ./uploads:/app/uploads
+      - ./data:/app/data
     restart: always
