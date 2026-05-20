@@ -7,6 +7,7 @@ from db_tools import Event
 from moviepy import VideoFileClip, AudioFileClip
 from queue import Queue, Empty
 from dotenv import load_dotenv, find_dotenv
+from datetime import datetime
 
 #Load the .env variables
 #load_dotenv('config_local.env')
@@ -76,7 +77,23 @@ def gallery(event_code):
     if not event_exists(event_code):
         #Return an event doesn't exist page
         return render_template('event_not_found.html')
-    media_path = Event.from_code(event_code).media_path
+    
+    event = Event.from_code(event_code)
+
+    starts_at = datetime.strptime(event.starts_at, "%Y-%m-%d")
+    ends_at = datetime.strptime(event.expires_at, "%Y-%m-%d")
+
+    if starts_at < datetime.now():
+        #Eventually replace with an event hasn't started yet page
+        #Idea: The page could have a countdown until the event starts
+        return render_template('event_not_found.html')
+    
+    #This might be unnecesary since the event should have already been deleted by now
+    #Although this could be a lazy trigger to delete an expired event
+    if ends_at > datetime.now():
+        return render_template('event_not_found.html')
+
+    media_path = event.media_path
 
     videos = [f for f in sorted(os.listdir(media_path), reverse=True) if os.path.isfile(os.path.join(media_path, f)) and not (f.startswith("tmb_") or f.startswith('qr_'))]
 
@@ -88,9 +105,7 @@ def gallery(event_code):
         for v, t in zip(video_paths, thumb_paths)
     ]
 
-    event_name = Event.from_code(event_code).name
-
-    return render_template('gallery.html', gallery=paired, event_name=event_name, event_code=event_code)
+    return render_template('gallery.html', gallery=paired, event_name=event.name, event_code=event_code)
 
 @app.route('/admin')
 @auth_required
@@ -176,8 +191,9 @@ def upload_image():
             return 'No file selected'
         if not event_exists(event_code):
             return 'Event doesn\'t exist'
-        music_dir = Event.from_code(event_code).music_path
-        output_path = os.path.join(Event.from_code(event_code).media_path, secure_filename(file.filename))
+        event = Event.from_code(event_code)
+        music_dir = event.music_path
+        output_path = os.path.join(event.media_path, secure_filename(file.filename))
 
         if music_dir:
             temp_filename = 'temp_' + secure_filename(file.filename)
