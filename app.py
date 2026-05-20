@@ -83,14 +83,14 @@ def gallery(event_code):
     starts_at = datetime.strptime(event.starts_at, "%Y-%m-%d")
     ends_at = datetime.strptime(event.expires_at, "%Y-%m-%d")
 
-    if starts_at < datetime.now():
+    if starts_at > datetime.now():
         #Eventually replace with an event hasn't started yet page
         #Idea: The page could have a countdown until the event starts
         return render_template('event_not_found.html')
     
     #This might be unnecesary since the event should have already been deleted by now
     #Although this could be a lazy trigger to delete an expired event
-    if ends_at > datetime.now():
+    if ends_at < datetime.now():
         return render_template('event_not_found.html')
 
     media_path = event.media_path
