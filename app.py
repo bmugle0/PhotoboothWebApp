@@ -243,13 +243,11 @@ def serve_download_qr(event_code, filename):
     print(f'A qr code for {filename} has been requested')
 
     qr_filename = f'qr_{secure_filename(filename)}.png'
-    event_path = Event.from_code(event_code).media_path
-    qr_path = os.path.join(event_path, qr_filename)
+    qr_path = os.path.join("generated", event_code, qr_filename)
 
     #if QR codes haven't been generated yet, generate them now
     if not os.path.isfile(qr_path):
         generate_download_qr(event_code, filename)
-        print(f'QR code generated for {filename}')
 
     return send_file(
                 qr_path,
@@ -265,7 +263,7 @@ def generate_download_qr(event_code, filename):
         )
     img = qr.make(qr_url)
     output_filename = f'qr_{filename}.png'
-    output_path = os.path.join(Event.from_code(event_code).media_path, output_filename)
+    output_path = os.path.join("generated", event_code, output_filename)
     img.save(output_path, 'PNG')
 
     return output_path
@@ -339,7 +337,7 @@ def replace_video_audio(video_file_path, new_audio_file_path, output_path):
 def make_thmb_clip(video_file_path):
     video_clip = VideoFileClip(video_file_path)
 
-    clipped_video = video_clip.subclipped(0, 3)
+    clipped_video = video_clip.subclipped(0, min(3, video_clip.duration))
 
     directory, filename = os.path.split(video_file_path)
     new_path = os.path.join(directory, f'tmb_{filename}')
