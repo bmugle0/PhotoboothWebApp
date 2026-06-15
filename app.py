@@ -263,7 +263,9 @@ def generate_download_qr(event_code, filename):
         )
     img = qr.make(qr_url)
     output_filename = f'qr_{filename}.png'
-    output_path = os.path.join("generated", event_code, output_filename)
+    output_dir = os.path.join("generated", event_code)
+    output_path = os.path.join(output_dir, output_filename)
+    os.makedirs(output_dir, exist_ok=True)
     img.save(output_path, 'PNG')
 
     return output_path
