@@ -10,7 +10,7 @@ from dotenv import load_dotenv, find_dotenv
 from datetime import datetime
 
 #Load the .env variables
-#load_dotenv('config_local.env')
+load_dotenv('config_local.env')
 
 #Set up Flask
 app = Flask(__name__)
@@ -50,6 +50,7 @@ def token_required(f):
 def auth_required(f):
     def decorated(*args, **kwargs):
         auth = request.authorization
+        print(app.config['ADMIN_PASSWORD'])
 
         if not auth or not auth.password == app.config['ADMIN_PASSWORD']:
             return Response(
@@ -237,9 +238,11 @@ def queue_video_to_stream(event_code, filename):
     for client in event_clients.get(event_code, []):
         client.put(event)
 
-@app.route('/qr/video/<event_code>/<filename>')
+@app.route('/qr/video/<event_code>/<filename>.png')
 def serve_download_qr(event_code, filename):
-    qr_filename = f'qr_{secure_filename(filename)}'
+    print(f'A qr code for {filename} has been requested')
+
+    qr_filename = f'qr_{secure_filename(filename)}.png'
     event_path = Event.from_code(event_code).media_path
     qr_path = os.path.join(event_path, qr_filename)
 
@@ -248,7 +251,10 @@ def serve_download_qr(event_code, filename):
         generate_download_qr(event_code, filename)
         print(f'QR code generated for {filename}')
 
-    return send_file(qr_path)
+    return send_file(
+                qr_path,
+                mimetype="image/png"
+            )
 
 def generate_download_qr(event_code, filename):
     qr_url = url_for(
@@ -258,7 +264,7 @@ def generate_download_qr(event_code, filename):
         _external=True
         )
     img = qr.make(qr_url)
-    output_filename = f'qr_{filename}'
+    output_filename = f'qr_{filename}.png'
     output_path = os.path.join(Event.from_code(event_code).media_path, output_filename)
     img.save(output_path, 'PNG')
 
