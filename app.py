@@ -283,7 +283,7 @@ def serve_video(event_code, filename):
     secured_filename = secure_filename(filename)
     event_path = Event.from_code(event_code).media_path
     video_path = os.path.join(event_path, secured_filename)
-    return send_file(video_path, conditional=True)
+    return send_file(video_path, conditional=True, max_age=86400)
 
 def event_stream(q, event_code):
     
