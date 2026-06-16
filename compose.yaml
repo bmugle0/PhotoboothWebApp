@@ -13,4 +13,3 @@ services:
       - ./uploads:/app/uploads
       - ./data:/app/data
     restart: always
-    user: "1000:1000"

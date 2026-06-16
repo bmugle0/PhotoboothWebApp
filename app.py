@@ -10,7 +10,7 @@ from dotenv import load_dotenv, find_dotenv
 from datetime import datetime
 
 #Load the .env variables
-load_dotenv('config_local.env')
+#load_dotenv('config_local.env')
 
 #Set up Flask
 app = Flask(__name__)
@@ -50,7 +50,6 @@ def token_required(f):
 def auth_required(f):
     def decorated(*args, **kwargs):
         auth = request.authorization
-        print(app.config['ADMIN_PASSWORD'])
 
         if not auth or not auth.password == app.config['ADMIN_PASSWORD']:
             return Response(
@@ -230,6 +229,7 @@ def upload_image():
     '''
 
 def queue_video_to_stream(event_code, filename):
+    print(f'Sending {filename} to stream')
     event = {
         "video": url_for("serve_video", event_code=event_code, filename=filename),
         "thumbnail": url_for("serve_video", event_code=event_code, filename='tmb_' + filename)

@@ -8,6 +8,7 @@ const gallery = document.querySelector('.container');
 const evtSource = new EventSource(`/stream?event_code=${EVENT_CODE}`);
 
 evtSource.addEventListener("new_video", (e) => {
+    console.log("Received a new video")
     const data = JSON.parse(e.data);
     addVideoTile(data);
 })
